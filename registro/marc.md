@@ -29,3 +29,8 @@
 **Pide:** Seguir con Supabase.
 **Hecho:** Descartada la base de datos en un archivo. Se mantiene lo decidido por Quintana y Pol (Supabase + Vercel). No se ha cambiado código.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 16:09
+**Pide:** El Claude de Quintana le sigue preguntando si publican en Vercel; Marc cree que hay un error.
+**Hecho:** Revisados los cambios nuevos de Quintana: SQL probado en un Postgres temporal (pequeña mejora en `01_schema.sql` para poder ejecutarlo más de una vez) y ejecutado en Supabase sin errores. Explicado que la pregunta no es un error: Vercel es el siguiente paso, y su Claude tiene que pedir permiso antes de crear una cuenta o conectar el repositorio. Además, en el registro de Marc vio la propuesta de usar GitHub Pages.
+**Archivos:** `registro/marc.md`
