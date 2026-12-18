@@ -59,3 +59,8 @@
 **Pide:** Crear una organización de GitHub para el proyecto y trasladarle el repositorio.
 **Hecho:** Elegido el nombre `fantasy-cbv` (la web quedará en fantasy-cbv.github.io/fantasycbv) con el correo de contacto del proyecto. El formulario está rellenado en el Chrome de Marc, pendiente de que Marc acepte las condiciones de GitHub. Todavía no se ha creado ni trasladado nada.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:18
+**Pide:** Aceptar las condiciones de GitHub y crear la organización.
+**Hecho:** Creada la organización `fantasy-cbv` (plan gratuito). El traslado del repositorio está preparado, pero GitHub pide a Marc que confirme su identidad con un código por correo antes de completarlo.
+**Archivos:** `registro/marc.md`
