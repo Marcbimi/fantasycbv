@@ -34,3 +34,8 @@
 **Pide:** Saber cómo se registra la gente en la app y, después, esperar a que Marc conteste sobre la organización antes de seguir.
 **Hecho:** Explicado el registro: «Soy nuevo», nombre y primer apellido (los administradores exactamente «David Quintana» y «Pol Roldan»), PIN de 4 cifras y «Recibir mis 5 jugadores». Quien se registre durante el bloqueo de la J1 también puntúa con su quinteto inicial. Quintana no se ha registrado todavía. Queda en pausa hasta que Marc conteste: organización, activar Pages y secretos.
 **Archivos:** `registro/quintana.md`
+
+## 2026-12-18 20:00
+**Pide:** Saber si Marc ya ha hecho algo.
+**Hecho:** Traídos los 17 commits de Marc y cambiada la dirección del repositorio a `fantasy-cbv/fantasycbv`. Revisados sus cambios en el SQL: el arreglo de `delete from _elig where true`, la cuenta «Admin Fantasy» aparte, `find_players_for_name` y `register` con tres parámetros, y `04_admin_aparte.sql`. Están bien, y no queda ningún DELETE ni UPDATE sin WHERE en las funciones. La invitación de Quintana como Owner de la organización sigue pendiente de aceptar. Leídos y marcados los 4 mensajes de Marc. Queda por hacer (pendiente del sí de Quintana): aplicar 01, 02 y 04 en la base real antes de las 22:45, aceptar la invitación, activar Pages, poner los secretos y registrar «Admin Fantasy».
+**Archivos:** `mensajes/para-quintana.md`, `registro/quintana.md`
