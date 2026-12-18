@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Fantasy CB Vila-seca · Esquema de base de datos (Supabase / Postgres)
 -- Ejecutar entero en Supabase > SQL Editor, una sola vez.
--- Después ejecutar 02_seed.sql.
+-- Después ejecutar 02_functions.sql y 03_seed.sql.
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
@@ -327,13 +327,21 @@ alter table round_results   enable row level security;
 alter table transactions    enable row level security;
 
 -- Lectura pública de lo que no es privado
+drop policy if exists "lectura" on settings;
 create policy "lectura" on settings      for select using (key <> 'admins');
+drop policy if exists "lectura" on teams;
 create policy "lectura" on teams         for select using (true);
+drop policy if exists "lectura" on players;
 create policy "lectura" on players       for select using (true);
+drop policy if exists "lectura" on rounds;
 create policy "lectura" on rounds        for select using (true);
+drop policy if exists "lectura" on matches;
 create policy "lectura" on matches       for select using (true);
+drop policy if exists "lectura" on games;
 create policy "lectura" on games         for select using (true);
+drop policy if exists "lectura" on round_results;
 create policy "lectura" on round_results for select using (true);
+drop policy if exists "lectura" on round_snapshots;
 create policy "lectura" on round_snapshots for select using (true);
 
 revoke all on all tables in schema public from anon, authenticated;
