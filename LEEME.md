@@ -63,7 +63,7 @@ Con el plan gratuito de GitHub, Pages solo funciona si el repositorio es **públ
 
 1. En GitHub, abre la pestaña **Actions**. Si te lo pide, pulsa el botón verde para activarla.
 2. Elige **Importar estadísticas de Basquet Hero → Run workflow**. En un minuto tiene que salir en verde. Si sale en rojo, abre el registro y mira el mensaje del final.
-3. Abre la app. **David Quintana** y **Pol Roldan** tenéis que apuntaros con ese nombre exacto para ser administradores. Os aparecerá el botón **Admin**.
+3. Abre la app y registra la cuenta de administrador con el nombre exacto **Admin Fantasy** y un PIN que solo sepáis los organizadores. Esa cuenta no juega ni sale en la clasificación: solo sirve para el panel **Admin**. Cada uno juega con su propia cuenta normal.
 4. Pasad el enlace por el grupo.
 
 ---

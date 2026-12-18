@@ -11,6 +11,14 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Aviso fijo cuando la web usa la base de datos de pruebas
+  if (CFG.PRUEBAS) {
+    const b = document.createElement('div');
+    b.textContent = 'MODO PRUEBAS · base de datos de pruebas, no es la liga real';
+    b.style.cssText = 'position:sticky;top:0;z-index:999;background:#f59e0b;color:#1f2937;font:700 13px/1.2 system-ui,sans-serif;text-align:center;padding:6px';
+    document.body.prepend(b);
+  }
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } },
@@ -304,7 +312,12 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 
   const VIEWS = ['quinteto', 'mercado', 'partidos', 'jugadores', 'clasificacion', 'reglas', 'admin'];
-  const view = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'quinteto'; };
+  // La cuenta de administrador no juega: no tiene quinteto ni mercado
+  const view = () => {
+    const h = location.hash.slice(1);
+    if (S.me && S.me.is_admin) return VIEWS.includes(h) && h !== 'quinteto' && h !== 'mercado' ? h : 'admin';
+    return VIEWS.includes(h) ? h : 'quinteto';
+  };
   window.addEventListener('hashchange', () => { closeSheet(); render(); window.scrollTo(0, 0); });
 
   // ------------------------------------------------------------------
@@ -636,7 +649,7 @@
   const adm = (key, title, body) => `<details class="adm" data-sec="${key}" ${S.admin.open.has(key) ? 'open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
   function viewAdmin() {
     if (!S.me || !S.me.is_admin) return '<p>Solo para administradores.</p>';
-    return `<h1>Panel de administrador</h1><p class="lead">Solo lo veis David y Pol. Cada cambio queda guardado al momento.</p>
+    return `<h1>Panel de administrador</h1><p class="lead">Solo se ve con la cuenta de administrador, que no juega ni sale en la clasificación. Cada cambio queda guardado al momento.</p>
       ${adm('rounds', 'Jornadas y puntos', admRounds())}
       ${adm('manual', 'Estadísticas a mano (Júnior)', admManual())}
       ${adm('matches', 'Calendario', admMatches())}
@@ -788,7 +801,10 @@
     $('#tabs').hidden = !logged;
     $('#btn-logout').hidden = !logged;
     $('#btn-admin').hidden = !(logged && S.me.is_admin);
-    $$('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === v));
+    $$('#tabs a').forEach((a) => {
+      a.classList.toggle('on', a.dataset.tab === v);
+      a.hidden = logged && S.me.is_admin && (a.dataset.tab === 'quinteto' || a.dataset.tab === 'mercado');
+    });
     if (!logged) {
       app.innerHTML = v === 'reglas' ? viewReglas() : viewLogin();
       if (v !== 'reglas') bindLogin();

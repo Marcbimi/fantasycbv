@@ -47,8 +47,8 @@ Esta parte resume la conversación en Claude (chat) en la que Quintana diseñó 
 
 ## Quién y qué
 
-- **Usuarios:** David Quintana y Pol Roldan, jugadores del sénior masculino del CB Vila-seca (La Pineda, Tarragona). Son los organizadores y los dos administradores de la app. No son programadores: explica los pasos técnicos con claridad y sin jerga.
-- **Marc** se unió al proyecto el 18/12/2026 y es el dueño del repositorio de GitHub. De momento no está en la lista de administradores de la app.
+- **Usuarios:** David Quintana y Pol Roldan, jugadores del sénior masculino del CB Vila-seca (La Pineda, Tarragona). Son los organizadores de la app. No son programadores: explica los pasos técnicos con claridad y sin jerga.
+- **Marc** se unió al proyecto el 18/12/2026 y es el dueño del repositorio de GitHub. Juega con una cuenta normal, como Quintana y Pol.
 - **Objetivo:** un fantasy al estilo Biwenger para el club, usable desde un enlace, sin pasar por ninguna IA.
 - **Origen:** un prototipo hecho en Muse (Meta), en https://muse.ai/s/fantasy-cb-vila-seca-para-compartir-qu6xayxyxixi8xtxo/c5y-jwfhMpfjVw4YCKMPBhEY3G_Kli5AOZ3jRIx144c. El amigo que lo hace sigue cambiándolo y el enlace se mantiene. Guardaba los datos en el navegador de cada uno y no tenía clasificación compartida.
 - **Especificación completa, revisada y aprobada por ellos:** `docs/ESPECIFICACION.md`. Es la fuente de verdad de reglas, pantallas y decisiones.
@@ -58,7 +58,7 @@ Esta parte resume la conversación en Claude (chat) en la que Quintana diseñó 
 **Plataforma**
 - Web independiente: Supabase (base de datos y funciones), GitHub Pages (web estática, carpeta `web/`, publicada por la Action `publicar-web.yml`; decidido por Marc el 18/12 en lugar de Vercel) y GitHub Actions (importación semanal). Las rutas de la web son relativas porque Pages la sirve en `/fantasycbv/`. Se descartó alojarla como artefacto de Claude porque obligaba a cada participante a tener cuenta de Claude y ser editor.
 - Entrada con **nombre + primer apellido + PIN de 4 cifras**. El dispositivo recuerda la sesión (token en localStorage). En otro dispositivo se entra con nombre y PIN. Bloqueo de 15 minutos tras 5 intentos fallidos. Los administradores pueden cambiar un PIN.
-- **Administradores:** David Quintana y Pol Roldan, en la lista `settings.admins` por nombre normalizado.
+- **Administración (cambio de Marc, 18/12):** una sola cuenta, **«Admin Fantasy»** (`settings.admins = ["admin fantasy"]`), que no juega: sin quinteto ni mercado, fuera de la clasificación y de las jornadas. Marc, Quintana y Pol juegan con cuentas normales. Para aplicarlo en una base ya creada: `supabase/04_admin_aparte.sql`.
 
 **Plantilla y mercado**
 - **Botón «Guardar plantilla»:** NADA se guarda solo. Fichajes, ventas, posiciones y capitán son un borrador hasta guardar. Si sales sin guardar, aviso y se descarta. En el bloqueo cuenta la última plantilla guardada. Ellos rechazaron expresamente el guardado automático del prototipo.

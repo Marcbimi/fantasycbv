@@ -22,7 +22,7 @@ La app es una web que se abre desde un enlace en el navegador del móvil o del o
 - **Navegadores de WhatsApp e Instagram:** al tocar un enlace dentro de estas apps se abre su navegador interno, que puede olvidar la sesión al cerrarse. El equipo no se pierde porque está en el servidor; como mucho hay que volver a poner nombre y PIN. Si la app detecta que está en uno de esos navegadores, muestra un aviso con los pasos para abrirla en Chrome o Safari.
 - **Atajo en la pantalla de inicio:** tras registrarse, la app explica cómo añadirla a la pantalla de inicio (iPhone: Safari, Compartir, «Añadir a pantalla de inicio»; Android: Chrome, menú, «Añadir a pantalla de inicio»). Es la forma recomendada de entrar siempre.
 - **Por comprobar antes de construir:** cómo entra la gente de fuera (si basta con el enlace o hay que invitar a cada participante) y cómo se evita que alguien entre con el nombre de otro.
-- **Roles:** participantes normales y administradores, que tienen una pantalla propia. Administradores: David Quintana y Pol Roldan. Los dos juegan en el club, así que cualquier ajuste manual de puntos queda visible para todos con su motivo.
+- **Roles:** participantes normales y administradores, que tienen una pantalla propia. La administración se hace con una cuenta aparte, «Admin Fantasy», que no juega ni sale en la clasificación; todos los organizadores juegan con cuentas normales. Cualquier ajuste manual de puntos queda visible para todos con su motivo.
 
 ## Equipos, jugadores y fuentes de datos
 
@@ -194,7 +194,7 @@ La app se puede empezar a construir sin estos puntos; se cierran a medida que ll
 - [ ] Comprobar que la tarea programada puede leer Basquet Hero y escribir en la app.
 - [ ] Revisar con la fórmula nueva el umbral de estrella (media 6,5) y el valor de mercado (3,5 M + 0,14 M por punto).
 - [ ] Decidir si los quintetos de los demás se ven en Clasificación antes del bloqueo o solo después.
-- [ ] Administradores: David Quintana y Pol Roldan (decidido).
+- [ ] Administración: cuenta aparte «Admin Fantasy» (decidido el 18/12; antes eran David Quintana y Pol Roldan).
 - [ ] Copiar del prototipo de Muse la última versión de nombres y fotos de cada jugador (ha habido cambios, como «Belén» y la foto de Judit Fernández).
 - [x] PIN de 4 cifras (decidido).
 

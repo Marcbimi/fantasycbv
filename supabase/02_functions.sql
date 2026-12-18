@@ -60,7 +60,7 @@ begin
 
   -- Elegibles: sin estrellas, sin lesionados ni sancionados, con al menos 2 partidos, y no él mismo
   create temp table if not exists _elig (id int, position text, value numeric, avgp numeric) on commit drop;
-  delete from _elig;
+  delete from _elig where true;  -- Supabase no deja hacer DELETE sin WHERE desde la web
   insert into _elig
     select p.id, p.position, s.value, s.avg_points
       from players p join player_stats s on s.id = p.id
@@ -111,6 +111,7 @@ declare
   v_id     uuid;
   v_token  uuid;
   v_round  int;
+  v_admin  boolean;
 begin
   v_words := regexp_split_to_array(v_key, ' ');
   if coalesce(array_length(v_words, 1), 0) < 2 or length(v_words[1]) < 2 or length(v_words[2]) < 2 then
@@ -129,12 +130,20 @@ begin
    where active and (norm_name(display_name) = v_key or norm_name(bh_name) = v_key)
    limit 1;
 
+  v_admin := v_key in (select jsonb_array_elements_text(setting_json('admins')));
+
   insert into participants (name, name_key, pin_hash, is_admin, player_id, balance)
   values (regexp_replace(trim(p_name), '\s+', ' ', 'g'), v_key,
           crypt(p_pin, gen_salt('bf')),
-          v_key in (select jsonb_array_elements_text(setting_json('admins'))),
-          v_player, setting_num('start_balance'))
+          v_admin,
+          case when v_admin then null else v_player end, setting_num('start_balance'))
   returning id into v_id;
+
+  -- La cuenta de administrador no juega: sin quinteto y fuera de las jornadas
+  if v_admin then
+    insert into sessions (participant_id) values (v_id) returning token into v_token;
+    return json_build_object('token', v_token);
+  end if;
 
   perform draw_initial_team(v_id);
 
@@ -314,7 +323,8 @@ language sql stable security definer set search_path = public as $$
            (select rr.points from round_results rr join rounds ro on ro.id = rr.round_id
              where rr.participant_id = p.id order by ro.week_start desc limit 1) as last,
            coalesce((select sum(player_value(l.player_id)) from lineup l where l.participant_id = p.id), 0) as team_value
-      from participants p) r
+      from participants p
+     where not p.is_admin) r
 $$;
 
 create or replace function get_participant(p_id uuid) returns json

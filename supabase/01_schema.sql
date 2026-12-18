@@ -27,7 +27,7 @@ insert into settings (key, value) values
   ('market_size', '7'),
   ('market_hour', '12'),            -- hora de renovación del mercado (España)
   ('lock_hours', '12'),             -- horas antes del primer partido
-  ('admins', '["david quintana","pol roldan"]')
+  ('admins', '["admin fantasy"]')   -- cuenta solo de administración: no juega ni puntúa
 on conflict (key) do nothing;
 
 create or replace function setting_num(k text) returns numeric
@@ -303,6 +303,7 @@ begin
         from participants p
         cross join generate_series(1,5) as s(slot)
         left join lineup l on l.participant_id = p.id and l.slot = s.slot
+       where not p.is_admin
     on conflict do nothing;
     insert into round_snapshots (round_id) values (r.id) on conflict do nothing;
   end loop;

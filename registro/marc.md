@@ -99,3 +99,8 @@
 **Pide:** Autorizar a Supabase a usar la cuenta de GitHub de Marc.
 **Hecho:** Autorizado. Creada en Supabase la organización `fantasy-cbv` (gratuita) y empezado el proyecto `fantasy-cbv-pruebas`. Otra extensión de Chrome bloquea los clics en el formulario, así que Marc termina de crearlo a mano: generar la contraseña, activar RLS y crear el proyecto.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:35
+**Pide:** Quitar el permiso de administrador a las cuentas de Quintana y Pol, montar la base de pruebas y probarlo.
+**Hecho:** Creado el proyecto de Supabase `fantasy-cbv-pruebas` (cuenta de Marc, organización `fantasy-cbv`, gratis) con los tres SQL. La web usa la base de pruebas cuando se abre en local, con la franja «MODO PRUEBAS», y la real cuando está publicada (`web/config.js`). Cuenta «Admin Fantasy» aparte: entra directa al panel, sin quinteto ni mercado, y no sale en la clasificación; probado con un jugador de prueba y con la cuenta admin. **Encontrado un fallo del código original:** el registro fallaba con «DELETE requires a WHERE clause», porque Supabase bloquea los DELETE sin WHERE. Arreglado en `draw_initial_team`. En la base real tampoco se puede registrar nadie hasta aplicar el arreglo. Mensaje urgente para Quintana con los pasos.
+**Archivos:** `supabase/01_schema.sql`, `supabase/02_functions.sql`, `supabase/04_admin_aparte.sql`, `web/app.js`, `web/config.js`, `CLAUDE.md`, `LEEME.md`, `docs/ESPECIFICACION.md`, `mensajes/para-quintana.md`, `registro/marc.md`
