@@ -94,3 +94,8 @@
 **Pide:** Confirma que se quite el permiso de administrador a las cuentas de Quintana y Pol.
 **Hecho:** Preparado en local, todavía sin subir hasta probarlo: cuenta «Admin Fantasy» sin quinteto ni mercado y fuera de la clasificación y de las jornadas (`01_schema.sql`, `02_functions.sql`, `web/app.js`), un script para aplicarlo en la base real (`supabase/04_admin_aparte.sql`) y la documentación actualizada. Empezado el alta en Supabase con GitHub para el proyecto de pruebas; falta que Marc autorice el acceso.
 **Archivos:** `registro/marc.md` (el resto, sin subir todavía)
+
+## 2026-12-18 19:29
+**Pide:** Autorizar a Supabase a usar la cuenta de GitHub de Marc.
+**Hecho:** Autorizado. Creada en Supabase la organización `fantasy-cbv` (gratuita) y empezado el proyecto `fantasy-cbv-pruebas`. Otra extensión de Chrome bloquea los clics en el formulario, así que Marc termina de crearlo a mano: generar la contraseña, activar RLS y crear el proyecto.
+**Archivos:** `registro/marc.md`
