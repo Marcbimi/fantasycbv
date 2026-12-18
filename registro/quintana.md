@@ -9,3 +9,8 @@
 **Pide:** Empezar a ejecutar el SQL en Supabase.
 **Hecho:** Antes de ir a Supabase se ha probado todo el SQL en una base de datos Postgres 17 temporal en Docker, con los roles de Supabase. Los tres archivos se ejecutan sin errores. Se ha probado como visitante (`anon`): registro, entrada, PIN incorrecto, permisos (no se puede leer `participants` ni llamar a `import_bh`), fichar, no vender lo fichado hoy, «nadie puede tenerse a sí mismo», bloqueo con la foto de los quintetos, puntuar la jornada y clasificación. Todo funciona. Única mejora: las políticas de lectura se borran antes de crearse, así que los archivos se pueden ejecutar más de una vez. Comprobado.
 **Archivos:** `supabase/01_schema.sql`, `registro/quintana.md`
+
+## 2026-12-18 16:25
+**Pide:** Que Claude ejecute el SQL en Supabase él mismo, desde su Chrome, explicando cada paso.
+**Hecho:** Ejecutados `01_schema.sql`, `02_functions.sql` y `03_seed.sql` en el SQL Editor del proyecto de Supabase `fantasy-cb-vilaseca` (organización de Quintana, plan gratuito, región eu-west-1). Los tres dan «Success». Comprobación: 28 jugadores, 164 partidos de jugador, 33 partidos y 14 jornadas. La jornada 1 se bloquea el 18/12 a las 22:45 y se desbloquea el 20/12 a las 00:00. La base de datos ya está lista. Lo siguiente es poner la URL y la clave anon en `web/config.js` y publicar la web en Vercel.
+**Archivos:** `registro/quintana.md`
