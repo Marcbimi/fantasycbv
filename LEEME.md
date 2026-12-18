@@ -4,9 +4,8 @@ Son 4 pasos, en unos 30 minutos. Todo es gratis. Solo hace falta un ordenador y 
 
 | Servicio | Para qué sirve |
 | --- | --- |
-| **GitHub** | Guarda el código y, cada lunes y martes, lee Basquet Hero y carga las estadísticas. |
+| **GitHub** | Guarda el código, publica la web con GitHub Pages y, cada lunes y martes, lee Basquet Hero y carga las estadísticas. |
 | **Supabase** | Base de datos: participantes, plantillas, puntos y clasificación. |
-| **Vercel** | Publica la web en una dirección como `fantasy-cb-vilaseca.vercel.app`. |
 
 Carpetas del proyecto:
 
@@ -35,7 +34,7 @@ Carpetas del proyecto:
 
 1. Entra en [github.com](https://github.com), crea una cuenta y pulsa **New repository**.
    - Nombre: `fantasy-cb-vilaseca`.
-   - Marca **Private** y pulsa **Create repository**.
+   - Marca **Public** (GitHub Pages gratis lo necesita) y pulsa **Create repository**.
 2. Pulsa **uploading an existing file**. Descomprime el zip y arrastra todo lo que hay dentro de la carpeta `fantasy-cb-vilaseca`. Pulsa **Commit changes**.
 3. La carpeta `.github` suele estar oculta y no se sube arrastrando. Para crearla a mano:
    - Pulsa **Add file → Create new file**.
@@ -49,14 +48,16 @@ Carpetas del proyecto:
    - `SUPABASE_URL`, con tu Project URL.
    - `SUPABASE_SERVICE_KEY`, con la clave **service_role**.
 
-## Paso 3 · Publicar la web en Vercel
+## Paso 3 · Publicar la web en GitHub Pages
 
-1. Entra en [vercel.com](https://vercel.com) con **Continue with GitHub**.
-2. Pulsa **Add New → Project** y elige `fantasy-cb-vilaseca`.
-3. En **Root Directory**, pulsa **Edit** y elige la carpeta `web`. En **Framework Preset**, elige **Other**.
-4. Pulsa **Deploy**. En un minuto tendrás la dirección de la app, por ejemplo `https://fantasy-cb-vilaseca.vercel.app`.
+La Action `.github/workflows/publicar-web.yml` publica la carpeta `web/` cada vez que cambia algo en ella. Solo hay que activarla una vez, y tiene que hacerlo un **administrador del repositorio**:
 
-Cada vez que cambies algo en GitHub, Vercel publica la versión nueva solo.
+1. En GitHub, abre el repositorio y ve a **Settings → Pages**.
+2. En **Build and deployment → Source**, elige **GitHub Actions**.
+3. Ve a la pestaña **Actions**, elige **Publicar web → Run workflow** y espera a que salga en verde.
+4. La app queda en `https://<usuario>.github.io/<repositorio>/`. La nuestra: `https://marcbimi.github.io/fantasycbv/`.
+
+Con el plan gratuito de GitHub, Pages solo funciona si el repositorio es **público**. Cualquiera podrá ver el código, pero no los datos privados: los PIN y los participantes están protegidos en Supabase.
 
 ## Paso 4 · Probar la importación y entrar
 

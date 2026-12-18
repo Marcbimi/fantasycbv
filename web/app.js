@@ -314,7 +314,7 @@
     const isNew = S.loginMode === 'new';
     return `
       <section class="hero">
-        <img src="/escudo.png" class="hero-logo" alt="Escudo del CB Vila-seca">
+        <img src="escudo.png" class="hero-logo" alt="Escudo del CB Vila-seca">
         <h1>Fantasy CB Vila-seca</h1>
         <p>Recibes 5 jugadores al azar sin estrellas y ${esc(fmtN(S.settings.start_balance))} millones para fichar en el mercado diario de 7. El capitán suma doble y cada punto de tu quinteto en una jornada te da ${esc(fmtEur(S.settings.prize_per_point))} de saldo.</p>
       </section>

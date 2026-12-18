@@ -56,7 +56,7 @@ Esta parte resume la conversación en Claude (chat) en la que Quintana diseñó 
 ## Decisiones ya tomadas (no reabrir sin preguntar)
 
 **Plataforma**
-- Web independiente: Supabase (base de datos y funciones), Vercel (web estática, carpeta `web/`) y GitHub Actions (importación semanal). Se descartó alojarla como artefacto de Claude porque obligaba a cada participante a tener cuenta de Claude y ser editor.
+- Web independiente: Supabase (base de datos y funciones), GitHub Pages (web estática, carpeta `web/`, publicada por la Action `publicar-web.yml`; decidido por Marc el 18/12 en lugar de Vercel) y GitHub Actions (importación semanal). Las rutas de la web son relativas porque Pages la sirve en `/fantasycbv/`. Se descartó alojarla como artefacto de Claude porque obligaba a cada participante a tener cuenta de Claude y ser editor.
 - Entrada con **nombre + primer apellido + PIN de 4 cifras**. El dispositivo recuerda la sesión (token en localStorage). En otro dispositivo se entra con nombre y PIN. Bloqueo de 15 minutos tras 5 intentos fallidos. Los administradores pueden cambiar un PIN.
 - **Administradores:** David Quintana y Pol Roldan, en la lista `settings.admins` por nombre normalizado.
 
@@ -126,12 +126,12 @@ Esta parte resume la conversación en Claude (chat) en la que Quintana diseñó 
   - `pgcrypto` en el esquema `extensions`;
   - la tabla temporal en `draw_initial_team`;
   - los `for e in select * from jsonb_array_elements(...)` con `e jsonb`.
-- **Instalación:** David estaba creando el proyecto de Supabase. Se le recomendó marcar Enable Data API, Grant API access to new tables y Enable RLS on new tables. El repositorio de GitHub se montó el 18/12 a las 16:00 (de Marc). Faltan la configuración de `config.js` y los secretos, Vercel, y probar la Action. Ojo: la Action solo se ejecuta si el repositorio tiene GitHub Actions activado, y los secretos los pone quien tenga permisos de administrador del repositorio (Marc).
+- **Instalación:** David estaba creando el proyecto de Supabase. Se le recomendó marcar Enable Data API, Grant API access to new tables y Enable RLS on new tables. El repositorio de GitHub se montó el 18/12 a las 16:00 (de Marc). El 18/12 se ejecutó el SQL en Supabase (proyecto `fantasy-cb-vilaseca`, de Quintana) y `config.js` ya tiene la URL y la clave anon. Faltan los secretos, activar Pages y probar la Action. Ojo: la Action solo se ejecuta si el repositorio tiene GitHub Actions activado, y los secretos los pone quien tenga permisos de administrador del repositorio (Marc).
 
 ## Pendiente
 
-1. Ejecutar `01`, `02` y `03` en Supabase y arreglar errores. Después, probar el flujo completo en la web desplegada: registro, guardar plantilla, mercado, bloqueo, puntuar jornada y desglose.
-2. El repositorio ya existe (privado, https://github.com/Marcbimi/fantasycbv, de Marc). Faltan los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_KEY`, y Vercel con la carpeta raíz `web/`.
+1. ~~Ejecutar `01`, `02` y `03` en Supabase~~ (hecho el 18/12, sin errores). Falta probar el flujo completo en la web desplegada: registro, guardar plantilla, mercado, bloqueo, puntuar jornada y desglose.
+2. El repositorio ya existe (público desde el 18/12, https://github.com/Marcbimi/fantasycbv, de Marc). Faltan los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_KEY`, y activar Pages (Settings → Pages → Source: GitHub Actions). Las dos cosas las tiene que hacer Marc, que es el administrador. La web quedará en https://marcbimi.github.io/fantasycbv/.
 3. **Júnior femenino** (equipo `JF`, «CB Vila-seca Blau 2010»): la plantilla y el calendario los meterán ellos más adelante. Decidir si se compensa que no tenga +/- ni minutos.
 4. Las posiciones de los jugadores las ponen ellos a mano en el panel.
 5. Prueba de la sesión recordada en móviles: Safari, Chrome, WhatsApp, Instagram y el atajo en pantalla de inicio (tabla en `LEEME.md`).
