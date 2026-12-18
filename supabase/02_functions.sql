@@ -100,9 +100,45 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Registro, entrada y estado del participante
+-- Enlace participante ↔ jugador del club
 -- ---------------------------------------------------------------------
-create or replace function register(p_name text, p_pin text) returns json
+-- Parecido entre un nombre escrito (w) y el de un jugador (a), ya normalizados y en palabras:
+-- 4 = idéntico; 3 = mismo nombre y algún apellido en común; 2 = solo el nombre; 1 = solo un apellido.
+create or replace function name_score(a text[], w text[]) returns int
+language sql immutable as $$
+  select case
+    when a = w then 4
+    when a[1] = w[1] and cardinality(w) > 1 and a[2:] && w[2:] then 3
+    when a[1] = w[1] then 2
+    when cardinality(w) > 1 and a[2:] && w[2:] then 1
+    else 0 end
+$$;
+
+-- Jugadores del club que podrían ser quien se registra con este nombre
+-- (solo los que aún no tienen cuenta enlazada). La web pregunta «¿Eres tú?».
+create or replace function find_players_for_name(p_name text) returns json
+language sql stable security definer set search_path = public as $$
+  with q as (select regexp_split_to_array(norm_name(p_name), ' ') as w),
+  c as (
+    select p.id, p.team, p.dorsal, p.display_name,
+           greatest(name_score(regexp_split_to_array(norm_name(p.display_name), ' '), q.w),
+                    name_score(regexp_split_to_array(norm_name(coalesce(p.bh_name, p.display_name)), ' '), q.w)) as score
+      from players p cross join q
+     where p.active and norm_name(p_name) <> ''
+       and not exists (select 1 from participants pa where pa.player_id = p.id))
+  select coalesce(json_agg(json_build_object('id', id, 'team', team, 'dorsal', dorsal,
+                                             'display_name', display_name, 'score', score)
+                           order by score desc, display_name), '[]'::json)
+    from (select * from c where score > 0 order by score desc, display_name limit 6) t
+$$;
+
+-- ---------------------------------------------------------------------
+-- Registro, entrada y estado del participante
+-- p_player_id: null = enlazar solo si el nombre es idéntico; 0 = no es jugador del club;
+-- otro número = el jugador que ha elegido en «¿Eres tú?».
+-- ---------------------------------------------------------------------
+drop function if exists register(text, text);
+create or replace function register(p_name text, p_pin text, p_player_id int default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_key    text := norm_name(p_name);
@@ -126,9 +162,18 @@ begin
 
   perform ensure_snapshots();
 
-  select id into v_player from players
-   where active and (norm_name(display_name) = v_key or norm_name(bh_name) = v_key)
-   limit 1;
+  if p_player_id is null then
+    select id into v_player from players
+     where active and (norm_name(display_name) = v_key or norm_name(bh_name) = v_key)
+       and not exists (select 1 from participants pa where pa.player_id = players.id)
+     limit 1;
+  elsif p_player_id > 0 then
+    select id into v_player from players where id = p_player_id and active;
+    if not found then raise exception 'Ese jugador no existe.'; end if;
+    if exists (select 1 from participants where player_id = p_player_id) then
+      raise exception 'Ese jugador ya tiene una cuenta enlazada. Si eres tú, avisa a un administrador.';
+    end if;
+  end if;
 
   v_admin := v_key in (select jsonb_array_elements_text(setting_json('admins')));
 
@@ -628,7 +673,8 @@ revoke execute on function auth(uuid), require_admin(uuid), draw_initial_team(uu
   from public, anon, authenticated;
 grant execute on function import_bh(jsonb) to service_role;
 
-grant execute on function register(text, text), login(text, text), logout(uuid), me(uuid),
+grant execute on function register(text, text, int), find_players_for_name(text),
+  login(text, text), logout(uuid), me(uuid),
   save_team(uuid, jsonb), get_ranking(), get_participant(uuid),
   admin_save_player(uuid, int, text, text, text, boolean), admin_set_photo(uuid, int, text),
   admin_add_player(uuid, text, text, text, text),

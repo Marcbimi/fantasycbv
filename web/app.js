@@ -360,25 +360,54 @@
       const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
       try {
         if (!/^\d{4}$/.test(pin)) throw new Error('El PIN tiene que tener 4 cifras.');
-        let res;
         if (S.loginMode === 'new') {
           if (pin !== $('#f-pin2').value.trim()) throw new Error('Los dos PIN no coinciden.');
-          res = await rpc('register', { p_name: name, p_pin: pin });
+          // Antes de registrar, buscar si es un jugador del club con un nombre parecido
+          const cands = await rpc('find_players_for_name', { p_name: name });
+          if (cands && cands.length) { btn.disabled = false; askWhichPlayer(name, pin, cands); return; }
+          await finishLogin(await rpc('register', { p_name: name, p_pin: pin, p_player_id: null }), true);
         } else {
-          res = await rpc('login', { p_name: name, p_pin: pin });
+          const res = await rpc('login', { p_name: name, p_pin: pin });
           if (res && res.error) throw new Error(res.error);
-        }
-        S.token = res.token; store.set('fcbv_token', S.token);
-        await loadPublic(); await loadMe();
-        location.hash = '#quinteto';
-        render();
-        if (S.loginMode === 'new') {
-          const cap = S.draft.slots.find((s) => s.captain);
-          toast(`Tu quinteto está listo.${cap ? ` Capitán: ${pName(cap.player_id)} ×2` : ''}`);
-          store.set('fcbv_new', '1');
+          await finishLogin(res, false);
         }
       } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
     };
+  }
+
+  async function finishLogin(res, isNew) {
+    S.token = res.token; store.set('fcbv_token', S.token);
+    await loadPublic(); await loadMe();
+    location.hash = '#quinteto';
+    render();
+    if (isNew && S.me && !S.me.is_admin) {
+      const cap = S.draft.slots.find((s) => s.captain);
+      toast(`Tu quinteto está listo.${cap ? ` Capitán: ${pName(cap.player_id)} ×2` : ''}`);
+      store.set('fcbv_new', '1');
+    }
+  }
+
+  // «¿Eres tú?»: enlaza la cuenta con su ficha de jugador aunque el nombre no sea idéntico
+  function askWhichPlayer(name, pin, cands) {
+    const team = (t) => (S.teams.get(t) || {}).name || t;
+    openSheet(`<h2>¿Eres tú?</h2>
+      <p class="small muted">Hemos encontrado jugadores del club con un nombre parecido a «${esc(name)}». Si eres uno de ellos, elígelo: así se aplica la regla de que nadie puede tenerse a sí mismo.</p>
+      ${cands.map((c) => `<button class="btn block" style="margin-top:8px" data-pick="${Number(c.id)}">${esc(c.display_name)} · #${esc(c.dorsal)} · ${esc(team(c.team))}</button>`).join('')}
+      <button class="btn ghost block" style="margin-top:12px" data-pick="0">No soy ninguno de estos</button>
+      <p id="pick-err" class="err" hidden></p>`);
+    $$('[data-pick]').forEach((b) => {
+      b.onclick = async () => {
+        $$('[data-pick]').forEach((x) => { x.disabled = true; });
+        try {
+          const res = await rpc('register', { p_name: name, p_pin: pin, p_player_id: Number(b.dataset.pick) });
+          closeSheet();
+          await finishLogin(res, true);
+        } catch (ex) {
+          const e2 = $('#pick-err'); e2.textContent = ex.message; e2.hidden = false;
+          $$('[data-pick]').forEach((x) => { x.disabled = false; });
+        }
+      };
+    });
   }
 
   // ------------------------------------------------------------------
