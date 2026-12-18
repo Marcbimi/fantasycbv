@@ -54,3 +54,8 @@
 **Pide:** Ponerse al día de lo que ha hecho Quintana y saber qué le toca hacer.
 **Hecho:** Revisado lo de Quintana: la web ya está conectada a Supabase (en `web/config.js` solo está la clave pública anon), está lista la Action para publicar en GitHub Pages, la documentación ya habla de Pages y Quintana propone mover el repositorio a una organización de GitHub. Su copia ya está actualizada al historial nuevo, sin el correo de Marc. Explicado a Marc lo que le toca: decidir lo de la organización, activar Pages y poner los secretos. Mensaje de Quintana marcado como leído.
 **Archivos:** `mensajes/para-marc.md`, `registro/marc.md`
+
+## 2026-12-18 19:17
+**Pide:** Crear una organización de GitHub para el proyecto y trasladarle el repositorio.
+**Hecho:** Elegido el nombre `fantasy-cbv` (la web quedará en fantasy-cbv.github.io/fantasycbv) con el correo de contacto del proyecto. El formulario está rellenado en el Chrome de Marc, pendiente de que Marc acepte las condiciones de GitHub. Todavía no se ha creado ni trasladado nada.
+**Archivos:** `registro/marc.md`
