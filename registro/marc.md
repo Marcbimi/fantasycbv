@@ -39,3 +39,8 @@
 **Pide:** Publicar la web en GitHub Pages en lugar de Vercel, y decírselo a Quintana sí o sí.
 **Hecho:** Mensaje en `mensajes/para-quintana.md`: la web va en GitHub Pages, no hay que crear la cuenta de Vercel y Supabase se mantiene. Incluye las condiciones: GitHub Pro o repositorio público, permisos de administrador para activar Pages, publicar la carpeta `web/` y actualizar `CLAUDE.md` y `LEEME.md`.
 **Archivos:** `mensajes/para-quintana.md`, `registro/marc.md`
+
+## 2026-12-18 16:11
+**Pide:** Hacer público el repositorio para poder usar GitHub Pages.
+**Hecho:** Todavía no se ha hecho público. Antes se ha revisado qué quedaría a la vista: el código, los registros de los chats, los nombres reales de los 28 jugadores y el correo personal de Marc, que firma sus commits. Se le ha preguntado a Marc cómo quiere tratar el correo antes de cambiar la visibilidad.
+**Archivos:** `registro/marc.md`
