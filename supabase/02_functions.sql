@@ -102,15 +102,25 @@ end $$;
 -- ---------------------------------------------------------------------
 -- Enlace participante ↔ jugador del club
 -- ---------------------------------------------------------------------
+create extension if not exists fuzzystrmatch with schema extensions;
+
+-- Dos palabras (ya sin acentos ni mayúsculas) «son la misma» si son iguales o, en palabras
+-- de 4 letras o más, si solo cambia una letra (Martines/Martinez, Marc/Mark).
+-- En las cortas no, para no confundir nombres como Pau y Pol.
+create or replace function word_close(x text, y text) returns boolean
+language sql immutable set search_path = public, extensions as $$
+  select x = y or (least(length(x), length(y)) >= 4 and levenshtein(x, y) <= 1)
+$$;
+
 -- Parecido entre un nombre escrito (w) y el de un jugador (a), ya normalizados y en palabras:
--- 4 = idéntico; 3 = mismo nombre y algún apellido en común; 2 = solo el nombre; 1 = solo un apellido.
+-- 4 = idéntico; 3 = mismo nombre y algún apellido (con una letra de margen); 0 = no es él.
+-- Coincidir solo en el nombre o solo en el apellido no cuenta.
 create or replace function name_score(a text[], w text[]) returns int
-language sql immutable as $$
+language sql immutable set search_path = public, extensions as $$
   select case
     when a = w then 4
-    when a[1] = w[1] and cardinality(w) > 1 and a[2:] && w[2:] then 3
-    when a[1] = w[1] then 2
-    when cardinality(w) > 1 and a[2:] && w[2:] then 1
+    when cardinality(a) > 1 and cardinality(w) > 1 and word_close(a[1], w[1])
+         and exists (select 1 from unnest(a[2:]) x, unnest(w[2:]) y where word_close(x, y)) then 3
     else 0 end
 $$;
 

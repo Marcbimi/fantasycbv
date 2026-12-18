@@ -129,3 +129,8 @@
 **Pide:** Ver cómo es el menú «¿Eres tú?», con capturas de pantalla.
 **Hecho:** Enviadas tres capturas de la base de pruebas: la ventana «¿Eres tú?» al escribir «Pau Garcia» (sale Pau Martinez y dos Garcia; Pau Barba ya no, porque tiene cuenta), «Mi quinteto» de una cuenta enlazada y el panel de la cuenta Admin. No se ha registrado a nadie nuevo. A partir de ahora, cada cambio que se vea irá con capturas.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:50
+**Pide:** Que el «¿Eres tú?» solo muestre jugadores que coincidan en nombre y apellido, con margen para un acento o una letra mal.
+**Hecho:** Cambiada la búsqueda (`word_close` + `name_score`, con la extensión `fuzzystrmatch`): hace falta coincidir en nombre y algún apellido, con una letra de margen en palabras de 4 letras o más (en las cortas no, para no confundir Pau y Pol). Probado en la base de pruebas: «Pau Garcia» → nadie; «Pau Martines» → Pau Martinez; «Alvaro Hernandes» → Álvaro Hernández; «Pol Roldán» → Pol Roldan; «Quintana» solo → nadie. Enviada la captura a Marc.
+**Archivos:** `supabase/02_functions.sql`, `CLAUDE.md`, `mensajes/para-quintana.md`, `registro/marc.md`
