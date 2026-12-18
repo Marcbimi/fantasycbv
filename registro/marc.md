@@ -119,3 +119,8 @@
 **Pide:** Mejorar el enlace automático entre cada cuenta y su ficha de jugador.
 **Hecho:** Al registrarse, la web busca jugadores sin cuenta con un nombre parecido (idéntico, nombre + apellido, solo el nombre o solo el apellido, sin tener en cuenta acentos) y pregunta «¿Eres tú?», con la opción «No soy ninguno de estos». Un jugador solo puede enlazarse a una cuenta. Probado en la base de pruebas con «Pau Garcia»: salen Pau Martinez, Pau Barba, Laia Garcia y Lidia Garcia, y al elegir Pau Barba queda enlazado («no puedes ficharte a ti mismo»). Aviso a Quintana: el 02 actualizado también hay que ejecutarlo en la real.
 **Archivos:** `supabase/02_functions.sql`, `web/app.js`, `CLAUDE.md`, `mensajes/para-quintana.md`, `registro/marc.md`
+
+## 2026-12-18 19:46
+**Pide:** Confirmar si cualquier «Pau» verá a Pau Barba y Pau Martinez al registrarse.
+**Hecho:** Confirmado: con la búsqueda actual, coincidir solo en el nombre o solo en un apellido basta para salir en «¿Eres tú?». Propuesto que solo salgan coincidencias de nombre + apellido, para que no aparezcan desconocidos y nadie pueda quedarse la ficha de otro por error. Pendiente de que Marc decida.
+**Archivos:** `registro/marc.md`
