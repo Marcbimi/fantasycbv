@@ -79,3 +79,8 @@
 **Pide:** Ver lo que se ha hecho del desarrollo de la app (Marc pensaba que lo había hecho «Ant»).
 **Hecho:** En el repositorio solo han subido cambios Marc y Quintana; nadie más. Abierta la web en local en el ordenador de Marc, conectada a la base de datos real de Supabase: carga sin errores y muestra la pantalla de entrada. No se ha registrado a nadie para no crear participantes de prueba en la liga real.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:23
+**Pide:** Tener una base de datos de pruebas para probar y mejorar la app sin tocar la liga real.
+**Hecho:** Revisado qué hay en el ordenador de Marc: no tiene Docker, así que montar Supabase en local implicaría instalarlo. Propuesta: un segundo proyecto de Supabase gratuito solo para pruebas, con los mismos tres archivos SQL, y que la web use la base de pruebas cuando se abre en local y la real cuando se abre publicada. Pendiente de que Marc elija dónde crearlo.
+**Archivos:** `registro/marc.md`
