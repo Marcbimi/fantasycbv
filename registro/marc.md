@@ -124,3 +124,8 @@
 **Pide:** Confirmar si cualquier «Pau» verá a Pau Barba y Pau Martinez al registrarse.
 **Hecho:** Confirmado: con la búsqueda actual, coincidir solo en el nombre o solo en un apellido basta para salir en «¿Eres tú?». Propuesto que solo salgan coincidencias de nombre + apellido, para que no aparezcan desconocidos y nadie pueda quedarse la ficha de otro por error. Pendiente de que Marc decida.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:48
+**Pide:** Ver cómo es el menú «¿Eres tú?», con capturas de pantalla.
+**Hecho:** Enviadas tres capturas de la base de pruebas: la ventana «¿Eres tú?» al escribir «Pau Garcia» (sale Pau Martinez y dos Garcia; Pau Barba ya no, porque tiene cuenta), «Mi quinteto» de una cuenta enlazada y el panel de la cuenta Admin. No se ha registrado a nadie nuevo. A partir de ahora, cada cambio que se vea irá con capturas.
+**Archivos:** `registro/marc.md`
