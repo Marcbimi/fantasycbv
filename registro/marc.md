@@ -44,3 +44,8 @@
 **Pide:** Hacer público el repositorio para poder usar GitHub Pages.
 **Hecho:** Todavía no se ha hecho público. Antes se ha revisado qué quedaría a la vista: el código, los registros de los chats, los nombres reales de los 28 jugadores y el correo personal de Marc, que firma sus commits. Se le ha preguntado a Marc cómo quiere tratar el correo antes de cambiar la visibilidad.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 16:13
+**Pide:** Quitar el correo personal de Marc del historial antes de hacer público el repositorio.
+**Hecho:** Esta copia usa ahora la dirección anónima de GitHub. Se han reescrito los 12 commits sin el correo (el contenido es idéntico) y se han subido con un push forzado seguro. Marc hizo público el repositorio mientras tanto, así que durante unos minutos el historial antiguo estuvo a la vista. Se ha avisado a Quintana de cómo actualizar su copia.
+**Archivos:** `mensajes/para-quintana.md`, `registro/marc.md`
