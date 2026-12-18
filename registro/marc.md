@@ -64,3 +64,8 @@
 **Pide:** Aceptar las condiciones de GitHub y crear la organización.
 **Hecho:** Creada la organización `fantasy-cbv` (plan gratuito). El traslado del repositorio está preparado, pero GitHub pide a Marc que confirme su identidad con un código por correo antes de completarlo.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:20
+**Pide:** Marc ha confirmado su identidad en GitHub para terminar el traslado.
+**Hecho:** Repositorio trasladado a la organización: https://github.com/fantasy-cbv/fantasycbv. Actualizada la dirección del remoto en la copia local, y las direcciones de GitHub y de la web en `CLAUDE.md` y `LEEME.md`. No se ha podido invitar a Quintana desde Chrome porque otra extensión bloqueaba la página: lo hace Marc a mano. Mensaje a Quintana con los pasos siguientes.
+**Archivos:** `CLAUDE.md`, `LEEME.md`, `mensajes/para-quintana.md`, `registro/marc.md`

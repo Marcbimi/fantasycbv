@@ -55,7 +55,7 @@ La Action `.github/workflows/publicar-web.yml` publica la carpeta `web/` cada ve
 1. En GitHub, abre el repositorio y ve a **Settings → Pages**.
 2. En **Build and deployment → Source**, elige **GitHub Actions**.
 3. Ve a la pestaña **Actions**, elige **Publicar web → Run workflow** y espera a que salga en verde.
-4. La app queda en `https://<usuario>.github.io/<repositorio>/`. La nuestra: `https://marcbimi.github.io/fantasycbv/`.
+4. La app queda en `https://<usuario>.github.io/<repositorio>/`. La nuestra: `https://fantasy-cbv.github.io/fantasycbv/`.
 
 Con el plan gratuito de GitHub, Pages solo funciona si el repositorio es **público**. Cualquiera podrá ver el código, pero no los datos privados: los PIN y los participantes están protegidos en Supabase.
 
