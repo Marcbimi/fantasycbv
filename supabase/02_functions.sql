@@ -1,0 +1,631 @@
+-- =====================================================================
+-- Fantasy CB Vila-seca · Funciones del juego
+-- Ejecutar después de 01_schema.sql.
+-- Todas las reglas se comprueban aquí, en el servidor.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- Utilidades internas (no accesibles desde la web)
+-- ---------------------------------------------------------------------
+create or replace function auth(p_token uuid) returns participants
+language plpgsql security definer set search_path = public as $$
+declare p participants;
+begin
+  select pa.* into p from sessions s join participants pa on pa.id = s.participant_id
+   where s.token = p_token;
+  if not found then
+    raise exception 'SESION: Tu sesión ha caducado. Vuelve a entrar con tu nombre y tu PIN.';
+  end if;
+  update sessions set last_seen = now() where token = p_token;
+  return p;
+end $$;
+
+create or replace function require_admin(p_token uuid) returns participants
+language plpgsql security definer set search_path = public as $$
+declare p participants;
+begin
+  p := auth(p_token);
+  if not p.is_admin then raise exception 'Solo los administradores pueden hacer esto.'; end if;
+  return p;
+end $$;
+
+-- Jornada fantasy (fin de semana) a la que pertenece una fecha
+create or replace function round_for_date(d date) returns int
+language plpgsql security definer set search_path = public as $$
+declare v_week date; v_id int;
+begin
+  if d is null then return null; end if;
+  v_week := d - (extract(isodow from d)::int - 1);
+  insert into rounds (week_start) values (v_week) on conflict (week_start) do nothing;
+  select id into v_id from rounds where week_start = v_week;
+  return v_id;
+end $$;
+
+-- Reparte 5 jugadores al azar a un participante
+create or replace function draw_initial_team(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_self  int;
+  v_star  numeric := setting_num('star_avg');
+  v_max   numeric := setting_num('initial_max_value');
+  v_pos   text[]  := array['BASE','ESCOLTA','ALERO','ALA-PIVOT','PIVOT'];
+  v_ids   int[];
+  v_total numeric;
+  v_bypos boolean;
+  v_try   int := 0;
+  v_cap   int;
+  i       int;
+begin
+  select player_id into v_self from participants where id = p_id;
+
+  -- Elegibles: sin estrellas, sin lesionados ni sancionados, con al menos 2 partidos, y no él mismo
+  create temp table if not exists _elig (id int, position text, value numeric, avgp numeric) on commit drop;
+  delete from _elig;
+  insert into _elig
+    select p.id, p.position, s.value, s.avg_points
+      from players p join player_stats s on s.id = p.id
+     where p.active and p.status not in ('lesionado','sancionado')
+       and s.avg_points < v_star and s.games_played >= 2
+       and p.id is distinct from v_self;
+
+  v_bypos := (select count(distinct position) from _elig where position is not null) = 5;
+
+  loop
+    v_try := v_try + 1;
+    if v_bypos then
+      v_ids := array(
+        select (select e.id from _elig e where e.position = t.pos order by random() limit 1)
+          from unnest(v_pos) with ordinality as t(pos, ord) order by t.ord);
+    else
+      v_ids := array(select id from _elig order by random() limit 5);
+    end if;
+    select coalesce(sum(value), 0) into v_total from _elig where id = any(v_ids);
+    exit when v_total <= v_max or v_try >= 200;
+  end loop;
+
+  if v_total > v_max then
+    v_ids := array(select id from _elig order by value limit 5);
+  end if;
+
+  delete from lineup where participant_id = p_id;
+  for i in 1 .. coalesce(array_length(v_ids, 1), 0) loop
+    if v_ids[i] is not null then
+      insert into lineup (participant_id, slot, player_id, initial) values (p_id, i, v_ids[i], true);
+    end if;
+  end loop;
+
+  select l.slot into v_cap from lineup l join player_stats s on s.id = l.player_id
+   where l.participant_id = p_id order by s.avg_points desc limit 1;
+  update lineup set captain = (slot = v_cap) where participant_id = p_id;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Registro, entrada y estado del participante
+-- ---------------------------------------------------------------------
+create or replace function register(p_name text, p_pin text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_key    text := norm_name(p_name);
+  v_words  text[];
+  v_player int;
+  v_id     uuid;
+  v_token  uuid;
+  v_round  int;
+begin
+  v_words := regexp_split_to_array(v_key, ' ');
+  if coalesce(array_length(v_words, 1), 0) < 2 or length(v_words[1]) < 2 or length(v_words[2]) < 2 then
+    raise exception 'Escribe tu nombre y tu primer apellido (por ejemplo, Pol Roldan).';
+  end if;
+  if coalesce(p_pin, '') !~ '^\d{4}$' then
+    raise exception 'El PIN tiene que tener 4 cifras.';
+  end if;
+  if exists (select 1 from participants where name_key = v_key) then
+    raise exception 'Ya hay alguien apuntado con ese nombre. Si eres tú, entra con tu PIN.';
+  end if;
+
+  perform ensure_snapshots();
+
+  select id into v_player from players
+   where active and (norm_name(display_name) = v_key or norm_name(bh_name) = v_key)
+   limit 1;
+
+  insert into participants (name, name_key, pin_hash, is_admin, player_id, balance)
+  values (regexp_replace(trim(p_name), '\s+', ' ', 'g'), v_key,
+          crypt(p_pin, gen_salt('bf')),
+          v_key in (select jsonb_array_elements_text(setting_json('admins'))),
+          v_player, setting_num('start_balance'))
+  returning id into v_id;
+
+  perform draw_initial_team(v_id);
+
+  -- Si entra durante el bloqueo, su quinteto inicial cuenta para esa jornada
+  v_round := current_locked_round();
+  if v_round is not null and exists (select 1 from round_snapshots where round_id = v_round) then
+    insert into round_lineups (round_id, participant_id, slot, player_id, captain)
+      select v_round, v_id, s.slot, l.player_id, coalesce(l.captain, false)
+        from generate_series(1,5) as s(slot)
+        left join lineup l on l.participant_id = v_id and l.slot = s.slot
+    on conflict do nothing;
+  end if;
+
+  insert into sessions (participant_id) values (v_id) returning token into v_token;
+  return json_build_object('token', v_token);
+end $$;
+
+-- Devuelve {error} en vez de fallar para que se guarde el contador de intentos
+create or replace function login(p_name text, p_pin text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare p participants; v_token uuid;
+begin
+  select * into p from participants where name_key = norm_name(p_name);
+  if not found then
+    return json_build_object('error', 'No hay nadie apuntado con ese nombre. Si es tu primera vez, pulsa «Soy nuevo».');
+  end if;
+  if p.locked_until is not null and p.locked_until > now() then
+    return json_build_object('error', 'Demasiados intentos fallidos. Prueba otra vez dentro de 15 minutos o pide a un administrador que te cambie el PIN.');
+  end if;
+  if p.pin_hash <> crypt(coalesce(p_pin, ''), p.pin_hash) then
+    update participants
+       set failed_logins = case when failed_logins + 1 >= 5 then 0 else failed_logins + 1 end,
+           locked_until  = case when failed_logins + 1 >= 5 then now() + interval '15 minutes' else null end
+     where id = p.id;
+    return json_build_object('error', 'PIN incorrecto.');
+  end if;
+  update participants set failed_logins = 0, locked_until = null where id = p.id;
+  insert into sessions (participant_id) values (p.id) returning token into v_token;
+  return json_build_object('token', v_token);
+end $$;
+
+create or replace function logout(p_token uuid) returns void
+language sql security definer set search_path = public as $$
+  delete from sessions where token = p_token
+$$;
+
+create or replace function me(p_token uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare p participants; v_day date;
+begin
+  p := auth(p_token);
+  perform ensure_snapshots();
+  v_day := market_day();
+  return json_build_object(
+    'id', p.id, 'name', p.name, 'is_admin', p.is_admin,
+    'player_id', p.player_id, 'balance', p.balance,
+    'lineup', coalesce((
+      select json_agg(json_build_object(
+               'slot', l.slot, 'player_id', l.player_id, 'captain', l.captain,
+               'sell_locked', (not l.initial and l.acquired_at >= market_open_ts(v_day)))
+             order by l.slot)
+        from lineup l where l.participant_id = p.id), '[]'::json),
+    'market', coalesce((select json_agg(x) from market_players(v_day) x), '[]'::json),
+    'market_day', v_day,
+    'next_market', market_open_ts(v_day + 1),
+    'locked_round', current_locked_round(),
+    'server_time', now()
+  );
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Guardar plantilla: fichajes, ventas, posiciones y capitán en un solo paso
+-- p_slots = [{"slot":1,"player_id":12,"captain":true}, ... 5 elementos]
+-- ---------------------------------------------------------------------
+create or replace function save_team(p_token uuid, p_slots jsonb) returns json
+language plpgsql security definer set search_path = public as $$
+declare
+  p        participants;
+  v_day    date := market_day();
+  v_open   timestamptz;
+  v_market int[];
+  v_ids    int[];
+  v_bal    numeric;
+  v_old    record;
+  v_pid    int;
+  v_val    numeric;
+  v_oldj   jsonb;
+  v_name   text;
+begin
+  p := auth(p_token);
+  perform ensure_snapshots();
+  v_open := market_open_ts(v_day);
+
+  if current_locked_round() is not null then
+    raise exception 'El quinteto está bloqueado hasta que termine la jornada.';
+  end if;
+
+  if jsonb_typeof(p_slots) <> 'array' or jsonb_array_length(p_slots) <> 5 then
+    raise exception 'Plantilla no válida.';
+  end if;
+  if (select count(distinct (e->>'slot')::int) from jsonb_array_elements(p_slots) e
+       where (e->>'slot')::int between 1 and 5) <> 5 then
+    raise exception 'Plantilla no válida.';
+  end if;
+
+  v_ids := array(select (e->>'player_id')::int from jsonb_array_elements(p_slots) e
+                  where coalesce(e->>'player_id', '') <> '');
+  if cardinality(v_ids) <> (select count(distinct x) from unnest(v_ids) x) then
+    raise exception 'Un jugador no puede estar dos veces en el quinteto.';
+  end if;
+  if cardinality(v_ids) > 0 and (select count(*) from jsonb_array_elements(p_slots) e
+       where coalesce(e->>'player_id','') <> '' and coalesce((e->>'captain')::boolean, false)) <> 1 then
+    raise exception 'Elige un capitán entre tus jugadores.';
+  end if;
+  if p.player_id is not null and p.player_id = any(v_ids) then
+    raise exception 'Nadie puede tenerse a sí mismo: no puedes ficharte.';
+  end if;
+
+  v_market := array(select market_players(v_day));
+  v_bal := p.balance;
+
+  -- Ventas: los que estaban y ya no están
+  for v_old in select l.*, pl.display_name from lineup l join players pl on pl.id = l.player_id
+                where l.participant_id = p.id and not (l.player_id = any(v_ids)) loop
+    if not v_old.initial and v_old.acquired_at >= v_open then
+      raise exception 'No puedes vender a % hasta que abra el próximo mercado (12:00).', v_old.display_name;
+    end if;
+    v_val := player_value(v_old.player_id);
+    v_bal := v_bal + v_val;
+    insert into transactions (participant_id, kind, player_id, amount) values (p.id, 'venta', v_old.player_id, v_val);
+  end loop;
+
+  -- Fichajes: los que no estaban
+  foreach v_pid in array v_ids loop
+    if not exists (select 1 from lineup where participant_id = p.id and player_id = v_pid) then
+      select display_name into v_name from players where id = v_pid and active;
+      if not found then raise exception 'Ese jugador no existe.'; end if;
+      if not (v_pid = any(v_market)) then
+        raise exception 'Solo puedes fichar a los jugadores del mercado de hoy (% no está).', v_name;
+      end if;
+      v_val := player_value(v_pid);
+      v_bal := v_bal - v_val;
+      insert into transactions (participant_id, kind, player_id, amount) values (p.id, 'compra', v_pid, -v_val);
+    end if;
+  end loop;
+
+  if v_bal < 0 then
+    raise exception 'No tienes saldo suficiente para estos fichajes.';
+  end if;
+
+  -- Guardar manteniendo la fecha de fichaje de los que siguen
+  select jsonb_object_agg(player_id::text, jsonb_build_object('acq', acquired_at, 'ini', initial))
+    into v_oldj from lineup where participant_id = p.id;
+  v_oldj := coalesce(v_oldj, '{}'::jsonb);
+
+  delete from lineup where participant_id = p.id;
+  insert into lineup (participant_id, slot, player_id, captain, acquired_at, initial)
+    select p.id, (e->>'slot')::int, (e->>'player_id')::int,
+           coalesce((e->>'captain')::boolean, false),
+           coalesce((v_oldj -> (e->>'player_id') ->> 'acq')::timestamptz, now()),
+           coalesce((v_oldj -> (e->>'player_id') ->> 'ini')::boolean, false)
+      from jsonb_array_elements(p_slots) e
+     where coalesce(e->>'player_id', '') <> '';
+
+  update participants set balance = v_bal where id = p.id;
+  return me(p_token);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Clasificación y quintetos de los demás (solo jornadas ya bloqueadas)
+-- ---------------------------------------------------------------------
+create or replace function get_ranking() returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(r order by r.total desc, r.name), '[]'::json) from (
+    select p.id, p.name, p.player_id,
+           coalesce((select sum(points) from round_results rr where rr.participant_id = p.id), 0) as total,
+           (select rr.points from round_results rr join rounds ro on ro.id = rr.round_id
+             where rr.participant_id = p.id order by ro.week_start desc limit 1) as last,
+           coalesce((select sum(player_value(l.player_id)) from lineup l where l.participant_id = p.id), 0) as team_value
+      from participants p) r
+$$;
+
+create or replace function get_participant(p_id uuid) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare v_round int; v_name text;
+begin
+  select name into v_name from participants where id = p_id;
+  if not found then raise exception 'Participante no encontrado.'; end if;
+  select rl.round_id into v_round from round_lineups rl join rounds r on r.id = rl.round_id
+   where rl.participant_id = p_id order by r.week_start desc limit 1;
+  return json_build_object(
+    'name', v_name,
+    'round_id', v_round,
+    'lineup', coalesce((select json_agg(json_build_object('slot', slot, 'player_id', player_id, 'captain', captain) order by slot)
+                 from round_lineups where round_id = v_round and participant_id = p_id), '[]'::json));
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Panel de administrador
+-- ---------------------------------------------------------------------
+create or replace function admin_save_player(p_token uuid, p_id int, p_display text,
+  p_position text, p_status text, p_active boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin(p_token);
+  update players set display_name = coalesce(nullif(trim(p_display), ''), display_name),
+                     position = nullif(p_position, ''),
+                     status = coalesce(nullif(p_status, ''), status),
+                     active = coalesce(p_active, active)
+   where id = p_id;
+end $$;
+
+create or replace function admin_set_photo(p_token uuid, p_id int, p_photo text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin(p_token);
+  if p_photo is not null and (length(p_photo) > 150000 or p_photo !~ '^data:image/(jpeg|png|webp);base64,') then
+    raise exception 'La foto no es válida o es demasiado grande.';
+  end if;
+  update players set photo = p_photo where id = p_id;
+end $$;
+
+create or replace function admin_add_player(p_token uuid, p_team text, p_dorsal text,
+  p_name text, p_position text) returns int
+language plpgsql security definer set search_path = public as $$
+declare v_id int;
+begin
+  perform require_admin(p_token);
+  insert into players (team, dorsal, bh_name, display_name, position)
+  values (p_team, trim(p_dorsal), null, trim(p_name), nullif(p_position, ''))
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- Crea o edita un partido del calendario y lo asigna a su jornada fantasy
+create or replace function admin_save_match(p_token uuid, p_id int, p_team text, p_league_j int,
+  p_date date, p_time time, p_home boolean, p_rival text, p_venue text, p_result text,
+  p_postponed boolean) returns int
+language plpgsql security definer set search_path = public as $$
+declare v_id int; v_round int;
+begin
+  perform require_admin(p_token);
+  v_round := case when coalesce(p_postponed, false) then null else round_for_date(p_date) end;
+  if p_id is null then
+    insert into matches (team, league_j, round_id, match_date, match_time, home, rival, venue, result, postponed)
+    values (p_team, p_league_j, v_round, p_date, p_time, p_home, p_rival, p_venue, p_result, coalesce(p_postponed, false))
+    on conflict (team, league_j) do update set
+      round_id = excluded.round_id, match_date = excluded.match_date, match_time = excluded.match_time,
+      home = excluded.home, rival = excluded.rival, venue = excluded.venue,
+      result = excluded.result, postponed = excluded.postponed
+    returning id into v_id;
+  else
+    update matches set team = p_team, league_j = p_league_j, round_id = v_round,
+      match_date = p_date, match_time = p_time, home = p_home, rival = p_rival,
+      venue = p_venue, result = p_result, postponed = coalesce(p_postponed, false)
+     where id = p_id returning id into v_id;
+  end if;
+  -- Las estadísticas de ese partido pasan a su jornada (si no está ya puntuada)
+  update games g set round_id = v_round
+   where g.team = p_team and g.league_j = p_league_j and g.frozen_points is null;
+  return v_id;
+end $$;
+
+create or replace function admin_delete_match(p_token uuid, p_id int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin(p_token);
+  delete from matches where id = p_id;
+end $$;
+
+-- Estadísticas metidas a mano (Júnior, o corregir cualquier partido)
+-- p_rows = [{"player_id":1,"played":true,"pts":10,"triples":1,"tl_missed":2,"fouls":3}, ...]
+create or replace function admin_save_manual_stats(p_token uuid, p_team text, p_league_j int,
+  p_win boolean, p_rows jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_m matches; v_has boolean; e jsonb;
+begin
+  perform require_admin(p_token);
+  select * into v_m from matches where team = p_team and league_j = p_league_j;
+  if not found then raise exception 'Primero crea el partido en el calendario.'; end if;
+  select has_pm_min into v_has from teams where id = p_team;
+  for e in select * from jsonb_array_elements(p_rows) loop
+    if not coalesce((e->>'played')::boolean, false) then
+      delete from games where player_id = (e->>'player_id')::int and league_j = p_league_j
+                          and frozen_points is null;
+      continue;
+    end if;
+    insert into games (player_id, team, league_j, round_id, played, pts, triples, tl_missed, fouls,
+                       plus_minus, minutes, win, home, rival, score, source)
+    values ((e->>'player_id')::int, p_team, p_league_j, v_m.round_id, true,
+            coalesce((e->>'pts')::int, 0), coalesce((e->>'triples')::int, 0),
+            coalesce((e->>'tl_missed')::int, 0), coalesce((e->>'fouls')::int, 0),
+            case when v_has then nullif(e->>'plus_minus','')::int end,
+            case when v_has then nullif(e->>'minutes','')::int end,
+            coalesce(p_win, false), v_m.home, v_m.rival, v_m.result, 'manual')
+    on conflict (player_id, league_j) do update set
+      played = true, pts = excluded.pts, triples = excluded.triples, tl_missed = excluded.tl_missed,
+      fouls = excluded.fouls, plus_minus = excluded.plus_minus, minutes = excluded.minutes,
+      win = excluded.win, home = excluded.home, rival = excluded.rival, score = excluded.score,
+      round_id = excluded.round_id, source = 'manual', updated_at = now()
+    where games.frozen_points is null;
+  end loop;
+end $$;
+
+-- Ajuste manual de puntos de un partido, con motivo visible para todos
+create or replace function admin_adjust_game(p_token uuid, p_game int, p_adj numeric, p_reason text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin(p_token);
+  if coalesce(p_adj, 0) <> 0 and coalesce(trim(p_reason), '') = '' then
+    raise exception 'Escribe el motivo del ajuste: lo verá todo el mundo.';
+  end if;
+  update games set adj = coalesce(p_adj, 0), adj_reason = nullif(trim(p_reason), ''), updated_at = now()
+   where id = p_game and frozen_points is null;
+  if not found then raise exception 'Ese partido ya está puntuado y no se puede cambiar.'; end if;
+end $$;
+
+create or replace function admin_set_lock(p_token uuid, p_round int, p_lock timestamptz) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin(p_token);
+  update rounds set lock_override = p_lock where id = p_round;
+end $$;
+
+-- Puntúa una jornada: paga el premio y suma los puntos a la clasificación
+create or replace function admin_score_round(p_token uuid, p_round int) returns json
+language plpgsql security definer set search_path = public as $$
+declare
+  v_r      rounds_v;
+  v_w      jsonb := setting_json('weights');
+  v_prize  numeric := setting_num('prize_per_point');
+  v_empty  numeric := setting_num('empty_slot');
+  v_part   uuid;
+  v_detail jsonb;
+  v_total  numeric;
+  v_nempty int;
+  v_money  numeric;
+  v_count  int := 0;
+begin
+  perform require_admin(p_token);
+  perform ensure_snapshots();
+  select * into v_r from rounds_v where id = p_round;
+  if not found then raise exception 'Jornada no encontrada.'; end if;
+  if v_r.status = 'scored' then raise exception 'Esta jornada ya está puntuada.'; end if;
+  if not exists (select 1 from round_snapshots where round_id = p_round) then
+    raise exception 'La jornada todavía no ha llegado a la hora de bloqueo.';
+  end if;
+
+  update games set frozen_points = calc_points(played, pts, triples, tl_missed, fouls,
+                                               plus_minus, minutes, win, adj, v_w)
+   where round_id = p_round;
+
+  for v_part in select distinct participant_id from round_lineups where round_id = p_round loop
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'slot', rl.slot, 'player_id', rl.player_id, 'captain', rl.captain,
+             'points', coalesce(pp.pts, 0),
+             'played', pp.pts is not null) order by rl.slot), '[]'::jsonb),
+           coalesce(sum(case when rl.player_id is null then 0
+                        else coalesce(pp.pts, 0) * case when rl.captain then 2 else 1 end end), 0),
+           count(*) filter (where rl.player_id is null)
+      into v_detail, v_total, v_nempty
+      from round_lineups rl
+      left join lateral (select sum(g.frozen_points) as pts from games g
+                          where g.round_id = p_round and g.player_id = rl.player_id) pp on true
+     where rl.round_id = p_round and rl.participant_id = v_part;
+
+    v_total := v_total + v_nempty * v_empty;
+    v_money := round(v_total * v_prize, 3);
+
+    insert into round_results (round_id, participant_id, points, empty_slots, money, detail)
+    values (p_round, v_part, v_total, v_nempty, v_money, v_detail);
+    update participants set balance = greatest(0, balance + v_money) where id = v_part;
+    insert into transactions (participant_id, kind, amount) values (v_part, 'premio', v_money);
+    v_count := v_count + 1;
+  end loop;
+
+  update rounds set status = 'scored', weights = v_w, scored_at = now() where id = p_round;
+  return json_build_object('participants', v_count);
+end $$;
+
+create or replace function admin_set_setting(p_token uuid, p_key text, p_value jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin(p_token);
+  if p_key not in ('weights','start_balance','prize_per_point','value_base','value_per_point',
+                   'value_min','star_avg','initial_max_value','empty_slot','market_size',
+                   'market_hour','lock_hours') then
+    raise exception 'Ajuste no permitido.';
+  end if;
+  update settings set value = p_value where key = p_key;
+end $$;
+
+create or replace function admin_list_participants(p_token uuid) returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  perform require_admin(p_token);
+  return coalesce((select json_agg(json_build_object(
+      'id', id, 'name', name, 'is_admin', is_admin, 'player_id', player_id,
+      'balance', balance, 'created_at', created_at) order by name) from participants), '[]'::json);
+end $$;
+
+create or replace function admin_reset_pin(p_token uuid, p_id uuid, p_pin text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform require_admin(p_token);
+  if coalesce(p_pin, '') !~ '^\d{4}$' then raise exception 'El PIN tiene que tener 4 cifras.'; end if;
+  update participants set pin_hash = crypt(p_pin, gen_salt('bf')), failed_logins = 0, locked_until = null
+   where id = p_id;
+  delete from sessions where participant_id = p_id;
+end $$;
+
+-- Vincula a un participante con su ficha de jugador (regla «nadie puede tenerse a sí mismo»)
+create or replace function admin_link_player(p_token uuid, p_id uuid, p_player int) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_val numeric;
+begin
+  perform require_admin(p_token);
+  update participants set player_id = p_player where id = p_id;
+  if p_player is not null and exists (select 1 from lineup where participant_id = p_id and player_id = p_player) then
+    v_val := player_value(p_player);
+    delete from lineup where participant_id = p_id and player_id = p_player;
+    update participants set balance = balance + v_val where id = p_id;
+    insert into transactions (participant_id, kind, player_id, amount) values (p_id, 'venta', p_player, v_val);
+    -- si era el capitán, pasa a serlo el de mejor media
+    if not exists (select 1 from lineup where participant_id = p_id and captain) then
+      update lineup set captain = true where participant_id = p_id and slot = (
+        select l.slot from lineup l join player_stats s on s.id = l.player_id
+         where l.participant_id = p_id order by s.avg_points desc limit 1);
+    end if;
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Importación semanal desde Basquet Hero (solo con la clave de servicio)
+-- p_rows = [{"team":"SM","dorsal":"61","name":"David Quintana","league_j":10,
+--            "home":true,"rival":"AD TORREFORTA","win":false,"score":"68-73",
+--            "pts":5,"triples":1,"tl_missed":0,"fouls":2,"pm":-3,"minutes":21,"nota":6.7}, ...]
+-- ---------------------------------------------------------------------
+create or replace function import_bh(p_rows jsonb) returns json
+language plpgsql security definer set search_path = public as $$
+declare e jsonb; v_pid int; v_round int; v_n int := 0;
+begin
+  for e in select * from jsonb_array_elements(p_rows) loop
+    insert into players (team, dorsal, bh_name, display_name)
+    values (e->>'team', e->>'dorsal', e->>'name', e->>'name')
+    on conflict (team, dorsal) do update set bh_name = excluded.bh_name
+    returning id into v_pid;
+
+    insert into matches (team, league_j, home, rival, result)
+    values (e->>'team', (e->>'league_j')::int, (e->>'home')::boolean, e->>'rival', e->>'score')
+    on conflict (team, league_j) do update set
+      result = excluded.result,
+      rival  = coalesce(matches.rival, excluded.rival),
+      home   = coalesce(matches.home, excluded.home);
+
+    select round_id into v_round from matches
+     where team = e->>'team' and league_j = (e->>'league_j')::int;
+
+    insert into games (player_id, team, league_j, round_id, played, pts, triples, tl_missed, fouls,
+                       plus_minus, minutes, win, home, rival, score, nota, source)
+    values (v_pid, e->>'team', (e->>'league_j')::int, v_round, true,
+            (e->>'pts')::int, (e->>'triples')::int, (e->>'tl_missed')::int, (e->>'fouls')::int,
+            (e->>'pm')::int, (e->>'minutes')::int, (e->>'win')::boolean,
+            (e->>'home')::boolean, e->>'rival', e->>'score', nullif(e->>'nota','')::numeric, 'bh')
+    on conflict (player_id, league_j) do update set
+      round_id = excluded.round_id, pts = excluded.pts, triples = excluded.triples,
+      tl_missed = excluded.tl_missed, fouls = excluded.fouls, plus_minus = excluded.plus_minus,
+      minutes = excluded.minutes, win = excluded.win, home = excluded.home,
+      rival = excluded.rival, score = excluded.score, nota = excluded.nota, updated_at = now()
+    where games.source = 'bh' and games.frozen_points is null;
+    v_n := v_n + 1;
+  end loop;
+  return json_build_object('rows', v_n);
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Permisos de ejecución
+-- ---------------------------------------------------------------------
+revoke execute on function auth(uuid), require_admin(uuid), draw_initial_team(uuid),
+  round_for_date(date), ensure_snapshots(), import_bh(jsonb)
+  from public, anon, authenticated;
+grant execute on function import_bh(jsonb) to service_role;
+
+grant execute on function register(text, text), login(text, text), logout(uuid), me(uuid),
+  save_team(uuid, jsonb), get_ranking(), get_participant(uuid),
+  admin_save_player(uuid, int, text, text, text, boolean), admin_set_photo(uuid, int, text),
+  admin_add_player(uuid, text, text, text, text),
+  admin_save_match(uuid, int, text, int, date, time, boolean, text, text, text, boolean),
+  admin_delete_match(uuid, int), admin_save_manual_stats(uuid, text, int, boolean, jsonb),
+  admin_adjust_game(uuid, int, numeric, text), admin_set_lock(uuid, int, timestamptz),
+  admin_score_round(uuid, int), admin_set_setting(uuid, text, jsonb),
+  admin_list_participants(uuid), admin_reset_pin(uuid, uuid, text),
+  admin_link_player(uuid, uuid, int)
+  to anon, authenticated;

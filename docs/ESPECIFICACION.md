@@ -1,0 +1,222 @@
+# Prompt Fantasy CB Vila-seca
+
+Dec 18, 2026 · @David
+
+## Objetivo y contexto
+
+Construir una app web de fantasy para el CB Vila-seca, al estilo de Biwenger, que se use desde un enlace sin pasar por ninguna IA. Cada participante monta un quinteto con jugadores reales del club, ficha en un mercado diario y suma puntos según lo que hacen esos jugadores en sus partidos.
+
+- **Punto de partida:** un prototipo hecho en Muse (Meta), «Fantasy CB Vila-seca». Hay que replicar su diseño, sus 5 pestañas y sus reglas lo más fielmente posible.
+- **Mejoras sobre el prototipo:** datos guardados en un servidor común (no en el navegador de cada uno), clasificación compartida, puntuación automática con fórmula propia y desglose de puntos visible para todos.
+- **Idioma de la app:** castellano.
+
+## Plataforma, acceso y participantes
+
+La app es una web que se abre desde un enlace en el navegador del móvil o del ordenador, sin descargas ni tiendas de apps.
+
+- **Instalable:** se puede añadir a la pantalla de inicio del móvil y abrir a pantalla completa, como una app.
+- **Datos en el servidor:** quintetos, saldos, fichajes, puntos y clasificación se guardan en una base de datos común. Cada participante recupera su equipo desde cualquier dispositivo.
+- **Registro:** solo la primera vez. Se pide nombre y primer apellido de verdad (por ejemplo, Pol Roldan) y un PIN de 4 cifras que elige el participante. Solo con el nombre no se puede entrar. El nombre sirve para identificar al participante y para aplicar la regla «nadie puede tenerse a sí mismo».
+- **Sesión recordada:** después de registrarse, el dispositivo recuerda la cuenta y al abrir el enlace se va directo a Mi quinteto, sin volver a escribir el nombre. En otro móvil u ordenador se entra con nombre y PIN. El PIN impide que alguien entre con el nombre de otro.
+- **Recuperar el PIN:** si alguien lo olvida, un administrador se lo restablece desde su panel.
+- **Navegadores de WhatsApp e Instagram:** al tocar un enlace dentro de estas apps se abre su navegador interno, que puede olvidar la sesión al cerrarse. El equipo no se pierde porque está en el servidor; como mucho hay que volver a poner nombre y PIN. Si la app detecta que está en uno de esos navegadores, muestra un aviso con los pasos para abrirla en Chrome o Safari.
+- **Atajo en la pantalla de inicio:** tras registrarse, la app explica cómo añadirla a la pantalla de inicio (iPhone: Safari, Compartir, «Añadir a pantalla de inicio»; Android: Chrome, menú, «Añadir a pantalla de inicio»). Es la forma recomendada de entrar siempre.
+- **Por comprobar antes de construir:** cómo entra la gente de fuera (si basta con el enlace o hay que invitar a cada participante) y cómo se evita que alguien entre con el nombre de otro.
+- **Roles:** participantes normales y administradores, que tienen una pantalla propia. Administradores: David Quintana y Pol Roldan. Los dos juegan en el club, así que cualquier ajuste manual de puntos queda visible para todos con su motivo.
+
+## Equipos, jugadores y fuentes de datos
+
+Entran en el fantasy los jugadores de 3 equipos del club. Los dos sénior se leen de Basquet Hero; el Júnior se mete a mano.
+
+| Equipo | Liga | Jugadores | Fuente de datos |
+| --- | --- | --- | --- |
+| CB Vila-seca (Sénior masculino) | 2a Territorial, Grup 02 Tarragona | 13 | [Basquet Hero](https://stats.basquethero.cat/liga/2a-territorial-m-tgn-grup-02-2026-27/equipo/92379) |
+| Mi Alcampo / Garcia Riera CB Vila-seca (Sénior femenino) | 1a Territorial, Grup Únic Tarragona | 15 | [Basquet Hero](https://stats.basquethero.cat/liga/1a-territorial-f-tgn-grup-01-2026-27/equipo/93243) |
+| CB Vila-seca Blau 2010 (Júnior femenino promoció) | C.T. Júnior Femení Promoció | Pendiente | A mano, desde el panel de administrador |
+
+**Datos de cada jugador:** nombre, dorsal, equipo, posición (base, escolta, alero, ala-pívot, pívot), estado (disponible, en duda, lesionado, sancionado), valor de mercado, puntos totales, media e historial de puntos por jornada.
+
+**Datos por partido que da Basquet Hero (sénior):** puntos, tiros de 2, triples, tiros libres anotados/intentados, faltas, +/-, minutos y resultado del partido. No hay rebotes, asistencias ni robos porque el acta de estas ligas no los recoge.
+
+- **Nombre visible:** cada jugador tiene un nombre que muestra la app, editable por los administradores, que puede ser distinto del de Basquet Hero. Por ejemplo, el prototipo muestra a la #25 del sénior femenino como «Belén», que en Basquet Hero es Luz Rivas. Para leer las estadísticas, cada jugador se identifica por equipo y dorsal, no por el nombre.
+- **Posiciones y estados:** Basquet Hero no los da; los asignan los administradores.
+- **Fotos:** todos los jugadores han dado permiso. Las de los sénior se toman de las que usa el prototipo de Muse o, si no hay, de su ficha en Basquet Hero. Los administradores pueden cambiar cualquier foto. Las del Júnior las facilita el club, con el permiso de las familias por ser menores. Quien no tenga foto sale con un círculo con sus iniciales y los colores del club.
+- **Web de la Federació (FCBQ):** no se usa. Sus condiciones prohíben la extracción automática de datos.
+- **Calendario:** de la sección de partidos de cada liga en Basquet Hero (fecha, hora, rival, casa/fuera, pabellón). El del Júnior lo meten los administradores.
+
+## Reglas del juego
+
+Las reglas son las del prototipo de Muse, sin cambios.
+
+1. **Nadie puede tenerse a sí mismo (regla principal).** Un participante que también juega en el club no puede estar en su propio quinteto: no le toca en el reparto inicial ni puede ficharse. Los demás sí pueden ficharle, y él sigue saliendo en el mercado y en Jugadores como cualquiera.
+2. **Al entrar: 5 al azar y 20 millones.** Cada participante recibe 5 jugadores al azar, uno por posición, y 20 M de saldo. En el reparto nunca salen estrellas (media fantasy de 6,5 o más), lesionados, sancionados, jugadores que apenas han jugado ni él mismo. El quinteto inicial no pasa de 60 M de valor y el capitán inicial es el de mejor media. No hay ninguna opción para reiniciar el equipo y volver a recibir otros 5.
+3. **Quinteto y capitán.** 5 jugadores colocados en la pista por posición. Tocando a dos se intercambian de posición. El capitán suma el doble y tiene que ser uno de tus jugadores; si lo vendes, eliges otro antes de confirmar. Ningún cambio en el equipo se guarda solo: fichajes, ventas, cambios de posición y de capitán quedan como borrador, con el saldo previsto a la vista, hasta pulsar «Guardar plantilla». Si sales sin guardar, la app avisa y el borrador se descarta. Al llegar el bloqueo cuenta la última plantilla guardada.
+4. **Posiciones vacías.** Cada hueco sin jugador resta 4 puntos en la jornada, también con el quinteto vacío (5 huecos = −20).
+5. **Mercado diario de 7.** Cada día salen 7 jugadores al azar de los 3 equipos, los mismos para todos. Se renueva a las 12:00 (hora de España). Solo se puede fichar a esos 7.
+6. **Fichar y vender.** Fichar descuenta el valor del saldo y no se puede gastar más de lo que se tiene. Vender suma el valor al saldo y deja el hueco libre. Siempre con botón y confirmación; tocar una tarjeta solo abre la ficha. Un fichaje o una venta no cuentan hasta guardar la plantilla.
+7. **No se vende lo fichado hoy.** Un jugador fichado queda bloqueado para la venta hasta que abra el siguiente mercado (12:00). Los 5 iniciales se pueden vender desde el primer día.
+8. **Bloqueo de la jornada.** 12 horas antes del primer partido de la jornada (de los 3 equipos) el quinteto se bloquea: no se puede fichar, vender, cambiar el capitán ni mover posiciones. Se desbloquea a las 00:00 del día siguiente al último partido, aplazados incluidos. Se puede fichar en fin de semana mientras no haya bloqueo.
+9. **Quien entra durante el bloqueo** recibe igualmente sus 5 jugadores, pero su quinteto queda bloqueado hasta que termine la jornada.
+10. **Estados.** Disponible, en duda, lesionado o sancionado. Se puede fichar a alguien en duda o lesionado bajo tu riesgo: si no juega, suma 0.
+11. **Jugadores es solo para consultar.** Desde esa pestaña no se ficha ni se vende.
+12. **Gana quien más puntos acumule** a lo largo de la temporada.
+
+## Sistema de puntuación
+
+Cada partido se convierte en puntos fantasy con una fórmula propia, igual para los tres equipos salvo lo que el Júnior no puede medir. Sustituye a la tabla de notas de Basquet Hero que usaba el prototipo.
+
+| Acción | Puntos | Sénior | Júnior |
+| --- | --- | --- | --- |
+| Cada punto anotado | +0,5 | Sí | Sí |
+| Cada triple anotado (extra) | +0,5 | Sí | Sí |
+| Cada tiro libre fallado | −0,5 | Sí | Sí |
+| Cada falta personal | −0,5 | Sí | Sí |
+| Eliminado por 5 faltas (extra) | −2 | Sí | Sí |
+| +/- del jugador | +1 por cada 10, redondeado | Sí | No |
+| Haber jugado | +1 | Sí | Sí |
+| Más de 20 minutos | +1 | Sí | No |
+| Victoria del equipo | +2 | Sí | Sí |
+| Capitán | ×2 sobre el total | Sí | Sí |
+
+- **No jugó:** 0 puntos.
+- **Escala:** entre −2 y unos 15 puntos por partido, parecida a la del prototipo, para que la economía siga funcionando.
+- **Pesos editables:** los administradores pueden cambiar cualquier peso; los puntos ya cerrados no se recalculan salvo que se pida.
+- **Júnior:** sin +/- ni minutos de momento, porque no sabemos si el acta los recoge. Queda pendiente decidir si se compensa la desventaja (por ejemplo, +1 extra por haber jugado).
+
+**Ejemplos reales (David Quintana, sénior masculino):**
+
+- Jornada 3 contra CBAlcanar.com (94–41): 11 puntos, 0 triples, tiros libres 3/3, 1 falta, +33, 23 minutos, victoria → 5,5 + 0 + 0 − 0,5 + 3 + 1 + 1 + 2 = **12 puntos**.
+- Jornada 1 contra El Carme Bàsquet (70–77): 22 puntos, 6 triples, 3 faltas, −7, 34 minutos, derrota → 11 + 3 − 1,5 − 1 + 1 + 1 = **13,5 puntos**.
+
+## Economía: saldo, premios y valor de mercado
+
+Cada punto fantasy del quinteto en una jornada da 60.000 € de saldo, y el valor de cada jugador depende de los puntos que lleva.
+
+- **Saldo inicial:** 20 M.
+- **Premio por jornada:** 60.000 € por punto del quinteto, con el capitán doble y los −4 de cada hueco vacío incluidos. Ejemplo: 30 puntos = 1,8 M; 30 puntos con un hueco vacío = 26 puntos = 1,56 M.
+- **Solo cuentan los puntos hechos estando en tu quinteto:** los anteriores al fichaje no se cobran, y si vendes a alguien antes de que se puntúe la jornada, sus puntos ya no son tuyos.
+- **Puntos negativos:** restan 60.000 € por punto, pero el saldo nunca baja de 0.
+- **Cuándo se cobra:** se suma al saldo al puntuarse la jornada y se ve en Mi quinteto con su desglose: puntos de los jugadores, resta por huecos vacíos y total.
+- **Valor de mercado:** 3,5 M + 0,14 M por cada punto fantasy total del jugador (con 39 puntos vale unos 9 M). La media solo desempata. Sube si el jugador suma en una jornada y baja si resta, con una flecha que indica cuánto ha cambiado en la última jornada.
+- **Estrellas:** jugadores con media fantasy de 6,5 o más. Hay que revisar este umbral con la fórmula nueva.
+
+## Pantallas de la app
+
+La app tiene una pantalla de entrada y 6 pestañas en una barra inferior: las 5 del prototipo más Clasificación. Los administradores ven también el panel de administrador.
+
+- **Entrada:** escudo, «Fantasy CB Vila-seca», resumen de 3 líneas de cómo funciona, aviso destacado «Pon tu nombre y tu primer apellido», campo de nombre, botón «Recibir mis 5 jugadores» y botón secundario «Ver las reglas y cómo funciona».
+- **Mi quinteto:**
+  - Saludo con el nombre y aviso del próximo bloqueo con fecha y hora exactas.
+  - Tres datos: saldo, valor del equipo y puntos del quinteto.
+  - Bloque «Premio por jornada» con el desglose de la última jornada puntuada.
+  - Pista de baloncesto dibujada con los 5 jugadores en su posición (foto o iniciales, nombre, posición, valor) y la marca «C ×2» en el capitán. Tocar a dos los intercambia. Con cambios sin guardar aparece el aviso «Tienes cambios sin guardar» y un botón fijo «Guardar plantilla»; al guardar, el mensaje «Plantilla guardada».
+  - Una tarjeta por jugador: dorsal, equipo, media, valor y flecha de cambio, últimas notas en colores, botones «Vender por X M» y «Hacer capitán».
+- **Mercado:** aviso de bloqueo, cuenta atrás hasta la renovación de las 12:00, saldo, buscador entre los 7 de hoy y una tarjeta por jugador. El botón cambia según el caso: «Fichar por X M», «En tu equipo», «Quinteto completo: vende a alguien», «Saldo insuficiente» o «Eres tú» (en la tarjeta del propio participante).
+- **Partidos:** partidos de la próxima jornada de los 3 equipos: categoría y liga, número de jornada, casa o fuera, rival, fecha, hora y pabellón. Debajo, resultados de la jornada anterior.
+- **Jugadores:** los jugadores de los 3 equipos, solo para consultar. Buscador, filtros por equipo, orden por media, puntos o nombre. Cada uno con estado, puntos totales y últimos 5 partidos en colores.
+- **Clasificación (nueva):** todos los participantes ordenados por puntos totales, con los puntos de la última jornada y el valor del equipo. Tocar a un participante muestra su quinteto actual (salvo antes del bloqueo, si se decide ocultarlo).
+- **Reglas:** regla principal destacada, «Cómo funciona, paso a paso» en 6 pasos, todas las reglas y la tabla de puntuación.
+- **Colores de las notas:** azul 10 o más, verde de 6 a 9, naranja de 1 a 5, gris 0 y rojo negativo.
+
+## Ficha del jugador y desglose de puntos
+
+Al tocar cualquier jugador, en cualquier pestaña, se abre su ficha, y cualquier participante puede ver de dónde sale cada puntuación.
+
+- **Cabecera:** foto o iniciales, nombre, dorsal, equipo, posición, estado, valor con flecha de cambio, puntos totales y media.
+- **Lista de jornadas:** una fila por jornada con rival, resultado y puntos. Al tocarla se despliega el desglose.
+- **Desglose:** una línea por concepto de la fórmula con el dato real y los puntos que da. Las que suman en verde, las que restan en rojo y el total en grande.
+- **Ajustes manuales:** si un administrador corrige unos puntos, aparece una línea «Ajuste del administrador» con los puntos y el motivo.
+- **Jornadas sin jugar:** «No jugó: 0 puntos», «Lesionado» o «Sancionado».
+- **Capitán:** en la ficha general salen los puntos sin multiplicar. En tu quinteto aparece una línea más, «Capitán ×2».
+- **Desglose de tu jornada (en Mi quinteto):** lo que hizo cada jugador, el capitán doble, los −4 por hueco vacío, el total y el dinero ganado.
+- **Botones:** solo «Fichar» si se abre desde el Mercado y «Vender» si se abre desde Mi quinteto. Desde Jugadores o Clasificación, solo consulta.
+
+Ejemplo de desglose:
+
+```markdown
+Jornada 3 · CB Vila-seca 94–41 CBAlcanar.com · 12 puntos
+  11 puntos anotados ............ +5,5
+  0 triples ..................... 0
+  Tiros libres 3/3 .............. 0
+  1 falta personal .............. −0,5
+  +/- de +33 .................... +3
+  Ha jugado ..................... +1
+  23 minutos (más de 20) ........ +1
+  Victoria ...................... +2
+  Total ......................... 12
+```
+
+## Automatización y panel de administrador
+
+Los puntos sénior se calculan solos cada semana; los administradores solo meten el Júnior y corrigen lo que salga mal.
+
+**Ciclo de cada jornada:**
+
+1. A las 12:00 de cada día se genera el mercado de 7 jugadores, el mismo para todos.
+2. 12 horas antes del primer partido de la jornada se bloquean todos los quintetos.
+3. A las 00:00 del día siguiente al último partido se desbloquean.
+4. El lunes por la mañana, una tarea programada lee en Basquet Hero el último partido de cada jugador sénior, aplica la fórmula y guarda los puntos con su desglose.
+5. Con los puntos del Júnior ya metidos, la app puntúa cada quinteto, ingresa el premio, actualiza los valores de mercado y la clasificación.
+
+- **Por comprobar antes de construir:** que la tarea programada puede leer Basquet Hero y escribir en la base de datos de la app de forma fiable.
+- **Aplazados:** si un partido no se ha jugado, ese jugador queda pendiente y se puntúa cuando se juegue, dentro de su jornada.
+
+**Panel de administrador (solo organizadores):**
+
+- **Puntos de la jornada:** ver los puntos calculados de cada jugador con su desglose, corregirlos con un motivo y confirmar la jornada.
+- **Júnior:** formulario por partido con el resultado una vez y, por jugadora, puntos anotados, triples anotados, tiros libres fallados, faltas y si jugó.
+- **Jugadores:** dar de alta y de baja, editar nombre visible, foto, dorsal, posición, equipo y estado.
+- **Calendario:** revisar los partidos y meter los del Júnior.
+- **Configuración:** pesos de la fórmula, horas de mercado y bloqueo, saldo inicial y premio por punto.
+- **Participantes:** ver la lista, corregir nombres y vincular a cada participante con su ficha de jugador si juega en el club.
+
+## Diseño visual
+
+El diseño copia el del prototipo de Muse: limpio, claro y pensado primero para el móvil.
+
+- **Colores:** fondo gris azulado muy claro, tarjetas blancas con esquinas redondeadas, azul del club en botones principales y pestaña activa, azul marino oscuro en títulos y bloques destacados, naranja en etiquetas («Importante», «Regla principal», «Premio por jornada») y en el botón «Vender».
+- **Escudo:** el del club, arriba en la pantalla de entrada. Se toma de Basquet Hero en la mejor calidad disponible.
+- **Pista:** cancha de baloncesto dibujada en azul claro con líneas blancas, jugadores en círculos.
+- **Barra inferior:** iconos con texto para las 6 pestañas, la activa en azul.
+- **Mensajes breves** tras cada acción, por ejemplo «Tu quinteto está listo. Capitán: Bryan Alvarez ×2».
+- **Confirmación** antes de fichar, vender o cambiar el capitán.
+
+## Pendientes
+
+La app se puede empezar a construir sin estos puntos; se cierran a medida que lleguen.
+
+- [ ] Plantilla del Júnior femenino (nombre, dorsal, posición) y, si se quiere historial, los puntos de los partidos ya jugados.
+- [ ] Calendario del Júnior femenino.
+- [ ] Saber si el acta del Júnior recoge minutos y +/-, y decidir si se compensa su desventaja en la fórmula.
+- [ ] Posición de cada jugador sénior (Basquet Hero no la da).
+- [ ] Fotos del Júnior femenino, que las facilita el club (Basquet Hero no tiene ese equipo).
+- [ ] Comprobar cómo entran los participantes de fuera y hacer la prueba de la sesión recordada (tabla de abajo).
+- [ ] Comprobar que la tarea programada puede leer Basquet Hero y escribir en la app.
+- [ ] Revisar con la fórmula nueva el umbral de estrella (media 6,5) y el valor de mercado (3,5 M + 0,14 M por punto).
+- [ ] Decidir si los quintetos de los demás se ven en Clasificación antes del bloqueo o solo después.
+- [ ] Administradores: David Quintana y Pol Roldan (decidido).
+- [ ] Copiar del prototipo de Muse la última versión de nombres y fotos de cada jugador (ha habido cambios, como «Belén» y la foto de Judit Fernández).
+- [x] PIN de 4 cifras (decidido).
+
+**Prueba de la sesión recordada.** Con la app ya construida, en cada caso: abrir el enlace, registrarse con un nombre de prueba, guardar una plantilla, cerrar la app del todo y volver a abrir el enlace al día siguiente. Pasa si entra directo a Mi quinteto con la plantilla guardada. Los casos de ordenador los puede probar Claude; los de móvil, los organizadores.
+
+| Dispositivo | Cómo se abre | Quién prueba | Resultado |
+| --- | --- | --- | --- |
+| iPhone | Safari | Organizadores |  |
+| iPhone | Enlace en WhatsApp | Organizadores |  |
+| iPhone | Enlace en Instagram | Organizadores |  |
+| iPhone | Atajo en pantalla de inicio | Organizadores |  |
+| Android | Chrome | Organizadores |  |
+| Android | Enlace en WhatsApp | Organizadores |  |
+| Android | Enlace en Instagram | Organizadores |  |
+| Android | Atajo en pantalla de inicio | Organizadores |  |
+| Ordenador | Chrome, Safari o Edge | Claude |  |
+
+Si un caso falla, solo hay que volver a poner nombre y PIN: el aviso para abrir en Chrome o Safari cubre ese caso.
+
+## Fuentes
+
+- [Prototipo en Muse: Fantasy CB Vila-seca](https://muse.ai/s/fantasy-cb-vila-seca-para-compartir-qu6xayxyxixi8xtxo/c5y-jwfhMpfjVw4YCKMPBhEY3G_Kli5AOZ3jRIx144c)
+- [Basquet Hero: CB Vila-seca, 2a Territorial masculina](https://stats.basquethero.cat/liga/2a-territorial-m-tgn-grup-02-2026-27/equipo/92379)
+- [Basquet Hero: Mi Alcampo CB Vila-seca, 1a Territorial femenina](https://stats.basquethero.cat/liga/1a-territorial-f-tgn-grup-01-2026-27/equipo/93243)
+- [Basquet Hero: ficha de David Quintana](https://stats.basquethero.cat/liga/2a-territorial-m-tgn-grup-02-2026-27/jugador/92379%7C%2361%7CDAVID_PALOMAR)

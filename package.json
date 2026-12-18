@@ -1,0 +1,12 @@
+{
+  "name": "fantasy-cb-vilaseca",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "import": "node scraper/import.mjs",
+    "import:dry": "node scraper/import.mjs --dry"
+  },
+  "dependencies": {
+    "node-html-parser": "6.1.13"
+  }
+}

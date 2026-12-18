@@ -38,3 +38,108 @@ usuario que se lo diga en persona.
     **Pide:** lo que ha pedido el usuario, en una o dos frases.
     **Hecho:** lo que ha hecho o contestado Claude.
     **Archivos:** los que ha tocado, o «ninguno».
+
+---
+
+# Contexto del proyecto: Fantasy CB Vila-seca
+
+Esta parte resume la conversación en Claude (chat) en la que Quintana diseñó y construyó la app, el 18/12/2026. Léela entera antes de tocar nada. **Responde siempre en español.**
+
+## Quién y qué
+
+- **Usuarios:** David Quintana y Pol Roldan, jugadores del sénior masculino del CB Vila-seca (La Pineda, Tarragona). Son los organizadores y los dos administradores de la app. No son programadores: explica los pasos técnicos con claridad y sin jerga.
+- **Marc** se unió al proyecto el 18/12/2026 y es el dueño del repositorio de GitHub. De momento no está en la lista de administradores de la app.
+- **Objetivo:** un fantasy al estilo Biwenger para el club, usable desde un enlace, sin pasar por ninguna IA.
+- **Origen:** un prototipo hecho en Muse (Meta), en https://muse.ai/s/fantasy-cb-vila-seca-para-compartir-qu6xayxyxixi8xtxo/c5y-jwfhMpfjVw4YCKMPBhEY3G_Kli5AOZ3jRIx144c. El amigo que lo hace sigue cambiándolo y el enlace se mantiene. Guardaba los datos en el navegador de cada uno y no tenía clasificación compartida.
+- **Especificación completa, revisada y aprobada por ellos:** `docs/ESPECIFICACION.md`. Es la fuente de verdad de reglas, pantallas y decisiones.
+
+## Decisiones ya tomadas (no reabrir sin preguntar)
+
+**Plataforma**
+- Web independiente: Supabase (base de datos y funciones), Vercel (web estática, carpeta `web/`) y GitHub Actions (importación semanal). Se descartó alojarla como artefacto de Claude porque obligaba a cada participante a tener cuenta de Claude y ser editor.
+- Entrada con **nombre + primer apellido + PIN de 4 cifras**. El dispositivo recuerda la sesión (token en localStorage). En otro dispositivo se entra con nombre y PIN. Bloqueo de 15 minutos tras 5 intentos fallidos. Los administradores pueden cambiar un PIN.
+- **Administradores:** David Quintana y Pol Roldan, en la lista `settings.admins` por nombre normalizado.
+
+**Plantilla y mercado**
+- **Botón «Guardar plantilla»:** NADA se guarda solo. Fichajes, ventas, posiciones y capitán son un borrador hasta guardar. Si sales sin guardar, aviso y se descarta. En el bloqueo cuenta la última plantilla guardada. Ellos rechazaron expresamente el guardado automático del prototipo.
+- **Sin botón «Reiniciar mi equipo»:** lo rechazaron expresamente.
+- **Clasificación compartida (nueva):** los quintetos de los demás solo se ven a partir de la foto del bloqueo.
+
+**Puntuación (aprobada)**
+
+| Concepto | Puntos |
+| --- | --- |
+| Punto anotado | +0,5 |
+| Triple anotado (extra) | +0,5 |
+| Tiro libre fallado | −0,5 |
+| Falta personal | −0,5 |
+| Eliminado por 5 faltas (extra) | −2 |
+| +/- | +1 por cada 10, redondeado |
+| Haber jugado | +1 |
+| Más de 20 minutos | +1 |
+| Victoria | +2 |
+| Capitán | ×2 |
+| Hueco vacío | −4 |
+
+- El Júnior **no lleva +/- ni minutos** de momento: no saben si el acta los recoge.
+- **Desglose visible para todos:** cada partido de cada jugador muestra de dónde salen sus puntos. Un ajuste manual de un administrador aparece con su motivo.
+
+**Economía (como en el prototipo)**
+- Saldo inicial de 20 M.
+- 60.000 € por punto. El saldo nunca baja de 0.
+- Valor = 3,5 M + 0,14 M por punto de temporada.
+- Estrella = media de 6,5 o más.
+- Mercado de 7 jugadores, el mismo para todos, que cambia a las 12:00 (hora de España).
+- Lo fichado hoy no se vende hasta el siguiente mercado.
+- Bloqueo 12 h antes del primer partido de la jornada. Desbloqueo a las 00:00 del día siguiente al último partido.
+- Regla «nadie puede tenerse a sí mismo».
+- El jugador #25 del sénior femenino se muestra como **«Belén»** (en Basquet Hero es Luz Rivas). Por eso los nombres que muestra la app son editables y los jugadores se identifican por equipo + dorsal, no por nombre.
+
+## Fuentes de datos y restricciones (importante)
+
+- **Basquet Hero** (`stats.basquethero.cat`): su robots.txt permite páginas públicas y prohíbe `/api/`. De la ficha de cada jugador se lee la tabla del registro de partidos (J, rival, resultado, nota, pts, 2P, 3P, TL, faltas, valoración, +/-, minutos). Las páginas de equipo y de jugador vienen renderizadas en el servidor; el calendario se pinta en el navegador.
+  - Sénior M: `/liga/2a-territorial-m-tgn-grup-02-2026-27/equipo/92379`
+  - Sénior F: `/liga/1a-territorial-f-tgn-grup-01-2026-27/equipo/93243`
+  - No cubre categorías júnior.
+- **FCBQ (basquetcatala.cat):** sus condiciones **prohíben la extracción automática** y la web devuelve 403 a los bots. **No la uses ni intentes saltarte el bloqueo.** El Júnior se mete a mano en el panel de administrador.
+- **Fotos:** las de Basquet Hero son fotos de ficha de la FCBQ alojadas en su CDN. Por la prohibición anterior no se copian. Los administradores las suben desde el panel: se recortan, se reducen a JPEG de 220 px y se guardan como data URL en `players.photo`. Ellos dicen tener permiso de todos los jugadores. Las fotos de las jugadoras del Júnior (menores) solo con permiso de las familias.
+- **Escudo:** se tomó de Basquet Hero y está en `web/escudo.png`. Los iconos de la app se generan a partir de él.
+
+## Estructura
+
+- `supabase/01_schema.sql`:
+  - tablas, RLS y lectura pública;
+  - vistas `rounds_v` (número, bloqueo y desbloqueo calculados) y `player_stats`;
+  - `calc_points`, `market_players` (aleatorio fijo por día con md5) y `ensure_snapshots` (foto de los quintetos al llegar el bloqueo, hecha de forma perezosa desde `me`, `save_team` y `register`).
+- `supabase/02_functions.sql`: RPC `register`, `login` (devuelve `{error}` en vez de lanzar una excepción, para conservar el contador de intentos), `me`, `save_team` (valida todo en el servidor), `get_ranking`, `get_participant`, `admin_*` e `import_bh` (solo `service_role`).
+- `supabase/03_seed.sql`: generado con `python3 scraper/make_seed.py` a partir de `scraper/bh_seed.json`. Contiene los 28 jugadores sénior, 164 partidos y el calendario futuro. La jornada 1 tiene el bloqueo fijado a mano para el 18/12 a las 22:45.
+- **Jornadas fantasy:** una por semana (lunes a domingo). `round_for_date` asigna cada partido a su semana.
+- `web/`: HTML, CSS y JS sin herramienta de compilación. `app.js` lleva toda la interfaz. supabase-js v2.45.4 en versión UMD desde jsDelivr. `config.js` lleva la URL y la clave anon.
+- `scraper/import.mjs` + `.github/workflows/importar-estadisticas.yml`: lunes y martes a las 07:00 UTC. Usa node-html-parser y llama a la RPC `import_bh` con la clave de servicio. `node scraper/import.mjs --dry` prueba la lectura sin escribir nada.
+- `LEEME.md`: guía de instalación para ellos (también en PDF).
+
+## Estado a 18/12/2026, 15:30
+
+- **Código terminado.** La interfaz se probó con Playwright contra un servidor simulado con los datos reales, sin errores en ninguna pantalla ni en el panel de administrador. El lector de Basquet Hero se probó con una tabla real.
+- **El SQL no se ha ejecutado nunca contra un Postgres real**: el entorno del chat lo bloqueó. Lo primero es ejecutarlo y corregir lo que falle. Puntos a vigilar:
+  - grants y RLS con las vistas `security_invoker`;
+  - `pgcrypto` en el esquema `extensions`;
+  - la tabla temporal en `draw_initial_team`;
+  - los `for e in select * from jsonb_array_elements(...)` con `e jsonb`.
+- **Instalación:** David estaba creando el proyecto de Supabase. Se le recomendó marcar Enable Data API, Grant API access to new tables y Enable RLS on new tables. El repositorio de GitHub se montó el 18/12 a las 16:00 (de Marc). Faltan la configuración de `config.js` y los secretos, Vercel, y probar la Action. Ojo: la Action solo se ejecuta si el repositorio tiene GitHub Actions activado, y los secretos los pone quien tenga permisos de administrador del repositorio (Marc).
+
+## Pendiente
+
+1. Ejecutar `01`, `02` y `03` en Supabase y arreglar errores. Después, probar el flujo completo en la web desplegada: registro, guardar plantilla, mercado, bloqueo, puntuar jornada y desglose.
+2. El repositorio ya existe (privado, https://github.com/Marcbimi/fantasycbv, de Marc). Faltan los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_KEY`, y Vercel con la carpeta raíz `web/`.
+3. **Júnior femenino** (equipo `JF`, «CB Vila-seca Blau 2010»): la plantilla y el calendario los meterán ellos más adelante. Decidir si se compensa que no tenga +/- ni minutos.
+4. Las posiciones de los jugadores las ponen ellos a mano en el panel.
+5. Prueba de la sesión recordada en móviles: Safari, Chrome, WhatsApp, Instagram y el atajo en pantalla de inicio (tabla en `LEEME.md`).
+6. Revisar con datos reales el umbral de estrella y la fórmula del valor de mercado.
+7. Resultados de la jornada 1 (19/12): SM vs CB Constantí Black a las 17:45 en casa; SF en Cunit a las 16:30. El Júnior juega el sábado a las 10:45 (sin datos todavía).
+
+## Convenciones
+
+- Textos de la app en castellano, en un tono cercano. Todo valor que venga de la base de datos se escapa con `esc()` antes de meterlo en el HTML.
+- Ninguna regla del juego se fía del cliente: toda validación va en las funciones SQL `security definer`, y el cliente solo muestra.
+- No pongas nunca la clave `service_role` en `web/`.

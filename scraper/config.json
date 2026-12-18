@@ -1,0 +1,7 @@
+{
+  "base": "https://stats.basquethero.cat",
+  "teams": [
+    { "team": "SM", "url": "/liga/2a-territorial-m-tgn-grup-02-2026-27/equipo/92379" },
+    { "team": "SF", "url": "/liga/1a-territorial-f-tgn-grup-01-2026-27/equipo/93243" }
+  ]
+}

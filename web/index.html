@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fantasy CB Vila-seca</title>
+<meta name="description" content="El fantasy del CB Vila-seca: ficha jugadores del club, elige capitán y suma puntos cada jornada.">
+<meta name="theme-color" content="#0d2b45">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fantasy CBV">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <img src="/escudo.png" alt="" class="top-logo">
+    <span class="top-title">Fantasy CB Vila-seca</span>
+    <button id="btn-admin" class="top-btn" hidden>Admin</button>
+    <button id="btn-logout" class="top-btn ghost" hidden>Salir</button>
+  </div>
+</header>
+
+<div id="inapp" class="inapp" hidden>
+  <strong>Ábrela en Chrome o Safari.</strong>
+  Estás dentro de WhatsApp o Instagram y su navegador puede olvidar tu sesión al cerrarlo.
+  Toca el menú (<b>⋯</b> o <b>⋮</b>) y elige «Abrir en el navegador». Tu equipo no se pierde: está guardado en el servidor.
+</div>
+
+<main id="app" class="wrap">
+  <p class="loading">Cargando…</p>
+</main>
+
+<div id="savebar" class="savebar" hidden>
+  <span id="savebar-msg">Tienes cambios sin guardar</span>
+  <button id="btn-discard" class="btn ghost small">Descartar</button>
+  <button id="btn-save" class="btn primary small">Guardar plantilla</button>
+</div>
+
+<nav id="tabs" class="tabs" hidden>
+  <a href="#quinteto" data-tab="quinteto"><span class="ti">🏀</span>Mi quinteto</a>
+  <a href="#mercado" data-tab="mercado"><span class="ti">🛒</span>Mercado</a>
+  <a href="#partidos" data-tab="partidos"><span class="ti">📅</span>Partidos</a>
+  <a href="#jugadores" data-tab="jugadores"><span class="ti">👥</span>Jugadores</a>
+  <a href="#clasificacion" data-tab="clasificacion"><span class="ti">🏆</span>Clasif.</a>
+  <a href="#reglas" data-tab="reglas"><span class="ti">📋</span>Reglas</a>
+</nav>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card" role="dialog" aria-modal="true">
+    <button class="sheet-x" data-close aria-label="Cerrar">✕</button>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
