@@ -34,3 +34,8 @@
 **Pide:** El Claude de Quintana le sigue preguntando si publican en Vercel; Marc cree que hay un error.
 **Hecho:** Revisados los cambios nuevos de Quintana: SQL probado en un Postgres temporal (pequeña mejora en `01_schema.sql` para poder ejecutarlo más de una vez) y ejecutado en Supabase sin errores. Explicado que la pregunta no es un error: Vercel es el siguiente paso, y su Claude tiene que pedir permiso antes de crear una cuenta o conectar el repositorio. Además, en el registro de Marc vio la propuesta de usar GitHub Pages.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 16:10
+**Pide:** Publicar la web en GitHub Pages en lugar de Vercel, y decírselo a Quintana sí o sí.
+**Hecho:** Mensaje en `mensajes/para-quintana.md`: la web va en GitHub Pages, no hay que crear la cuenta de Vercel y Supabase se mantiene. Incluye las condiciones: GitHub Pro o repositorio público, permisos de administrador para activar Pages, publicar la carpeta `web/` y actualizar `CLAUDE.md` y `LEEME.md`.
+**Archivos:** `mensajes/para-quintana.md`, `registro/marc.md`
