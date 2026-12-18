@@ -74,3 +74,8 @@
 **Pide:** Avisa de que ya ha invitado a Quintana.
 **Hecho:** Comprobado en GitHub: Quintana-04 tiene una invitación pendiente como Owner de fantasy-cbv. Cuando la acepte podrá activar Pages y poner los secretos.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:22
+**Pide:** Ver lo que se ha hecho del desarrollo de la app (Marc pensaba que lo había hecho «Ant»).
+**Hecho:** En el repositorio solo han subido cambios Marc y Quintana; nadie más. Abierta la web en local en el ordenador de Marc, conectada a la base de datos real de Supabase: carga sin errores y muestra la pantalla de entrada. No se ha registrado a nadie para no crear participantes de prueba en la liga real.
+**Archivos:** `registro/marc.md`
