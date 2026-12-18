@@ -84,3 +84,8 @@
 **Pide:** Tener una base de datos de pruebas para probar y mejorar la app sin tocar la liga real.
 **Hecho:** Revisado qué hay en el ordenador de Marc: no tiene Docker, así que montar Supabase en local implicaría instalarlo. Propuesta: un segundo proyecto de Supabase gratuito solo para pruebas, con los mismos tres archivos SQL, y que la web use la base de pruebas cuando se abre en local y la real cuando se abre publicada. Pendiente de que Marc elija dónde crearlo.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:24
+**Pide:** Ser administrador en la base de pruebas y en la real. Concretamente, una cuenta de administrador aparte, para que todos (Marc, Quintana y Pol) jueguen con cuentas normales, igual que el resto, y que esa cuenta sirva solo para cambiar cosas.
+**Hecho:** Revisado cómo funcionan los administradores: la app los reconoce por nombre en `settings.admins` en el momento de registrarse, y ahora mismo lo son David Quintana y Pol Roldan con sus cuentas de jugador. Propuesto: cuenta «Admin Fantasy» fuera de la clasificación, y quitar el permiso de administrador a las cuentas de jugador. Como contradice lo decidido por Quintana y Pol, se le pide confirmación a Marc antes de tocar nada.
+**Archivos:** `registro/marc.md`
