@@ -29,3 +29,8 @@
 **Pide:** Saber si Marc puede darle los mismos permisos de administrador que él, y dejarle un mensaje.
 **Hecho:** Explicado que en un repositorio de una cuenta personal solo existen el dueño y los colaboradores, sin administradores. Las opciones son mover el repositorio a una organización (gratis, los dos como Owners) o que Quintana cree la organización y suba una copia con todo el historial (posible sin Marc, pero habría dos repositorios hasta que Marc archive el suyo). Mensaje para Marc en `mensajes/para-marc.md`: la Action de Pages está lista, faltan activar Pages y los secretos, y se propone la organización, mejor antes de activar Pages.
 **Archivos:** `mensajes/para-marc.md`, `registro/quintana.md`
+
+## 2026-12-18 16:40
+**Pide:** Saber cómo se registra la gente en la app y, después, esperar a que Marc conteste sobre la organización antes de seguir.
+**Hecho:** Explicado el registro: «Soy nuevo», nombre y primer apellido (los administradores exactamente «David Quintana» y «Pol Roldan»), PIN de 4 cifras y «Recibir mis 5 jugadores». Quien se registre durante el bloqueo de la J1 también puntúa con su quinteto inicial. Quintana no se ha registrado todavía. Queda en pausa hasta que Marc conteste: organización, activar Pages y secretos.
+**Archivos:** `registro/quintana.md`
