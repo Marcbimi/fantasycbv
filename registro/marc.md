@@ -19,3 +19,8 @@
 **Pide:** Revisar lo que ha subido Quintana.
 **Hecho:** Traídos y revisados los cambios de Quintana (commit e417943): la app ya construida (Supabase, web, importador de Basquet Hero, Action semanal, especificación y guía) y el contexto del proyecto en `CLAUDE.md`. No hay claves secretas en el repositorio: `web/config.js` aún tiene los valores de ejemplo. Explicado a Marc que le toca poner los secretos de GitHub Actions por ser el dueño del repositorio, y que el bloqueo de la jornada 1 está fijado para hoy a las 22:45 sin que el SQL se haya ejecutado todavía.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 16:00
+**Pide:** Cambiar Supabase por una base de datos en un archivo dentro del repositorio, y publicar la web en GitHub Pages en lugar de Vercel para una primera prueba.
+**Hecho:** No se ha cambiado nada. Contradice lo decidido por Quintana y Pol en `CLAUDE.md` (Supabase + Vercel), así que se le ha preguntado a Marc si está seguro. Se le ha explicado que una web en GitHub Pages no puede escribir en un archivo del repositorio, así que sin Supabase no habría clasificación compartida ni se guardarían los equipos. Cambiar Vercel por GitHub Pages sí es viable, pero con el repositorio privado Pages solo funciona con un plan de pago de GitHub.
+**Archivos:** `registro/marc.md`
