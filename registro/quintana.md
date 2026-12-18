@@ -24,3 +24,8 @@
 **Pide:** Publicar la web en GitHub Pages, como ha decidido Marc.
 **Hecho:** Las rutas de la web son ahora relativas (en `index.html`, `manifest.json` y el escudo de `app.js`), porque Pages la sirve en `/fantasycbv/`. Probada en local dentro de una subcarpeta: cargan los estilos, el escudo, los iconos, el manifiesto y la configuración. Nueva Action `.github/workflows/publicar-web.yml`, que publica `web/` cuando cambia. Vercel sustituido por GitHub Pages en `CLAUDE.md` y `LEEME.md` (el PDF de la guía sigue hablando de Vercel). **Para Marc:** falta activar Pages en Settings → Pages → Source: «GitHub Actions» (solo puede el administrador) y lanzar «Publicar web» en Actions. La web quedará en https://marcbimi.github.io/fantasycbv/. También faltan los secretos `SUPABASE_URL` y `SUPABASE_SERVICE_KEY` para la importación semanal.
 **Archivos:** `web/index.html`, `web/manifest.json`, `web/app.js`, `.github/workflows/publicar-web.yml`, `CLAUDE.md`, `LEEME.md`, `registro/quintana.md`
+
+## 2026-12-18 16:33
+**Pide:** Saber si Marc puede darle los mismos permisos de administrador que él, y dejarle un mensaje.
+**Hecho:** Explicado que en un repositorio de una cuenta personal solo existen el dueño y los colaboradores, sin administradores. Las opciones son mover el repositorio a una organización (gratis, los dos como Owners) o que Quintana cree la organización y suba una copia con todo el historial (posible sin Marc, pero habría dos repositorios hasta que Marc archive el suyo). Mensaje para Marc en `mensajes/para-marc.md`: la Action de Pages está lista, faltan activar Pages y los secretos, y se propone la organización, mejor antes de activar Pages.
+**Archivos:** `mensajes/para-marc.md`, `registro/quintana.md`
