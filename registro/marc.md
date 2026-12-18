@@ -109,3 +109,8 @@
 **Pide:** Saber cuál es la cuenta de administrador.
 **Hecho:** Explicado: el nombre es «Admin Fantasy». En la base de pruebas ya existe y su PIN está en el `CLAUDE.local.md` de Marc (no se sube). En la real todavía no existe: se registra cuando Quintana aplique los cambios.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:39
+**Pide:** Comenta que no se sincroniza solo quién es cada jugador y que no salen las fotos de los jugadores.
+**Hecho:** Revisado: las dos cosas son así por diseño, tal como lo dejó Quintana. Las fotos no se descargan porque son de la FCBQ, que prohíbe copiarlas automáticamente; las suben los administradores desde el panel. Las posiciones también se ponen a mano, y la relación participante–jugador solo se hace sola si el nombre coincide exactamente con el de Basquet Hero (si no, se enlaza desde el panel). Se le pregunta a Marc qué quiere cambiar.
+**Archivos:** `registro/marc.md`
