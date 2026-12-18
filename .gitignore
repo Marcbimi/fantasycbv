@@ -1,0 +1,4 @@
+# Configuración personal de cada Claude: no se comparte
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/hooks/
