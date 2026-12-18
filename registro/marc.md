@@ -14,3 +14,8 @@
 **Pide:** Dejarle a Quintana en su buzón las instrucciones que faltaban para configurar su Claude.
 **Hecho:** Mensaje añadido a `mensajes/para-quintana.md`: seguir el CLAUDE.md, crear su CLAUDE.local.md, ampliar su hook con el buzón y subir los archivos de Cowork.
 **Archivos:** `mensajes/para-quintana.md`, `registro/marc.md`
+
+## 2026-12-18 15:58
+**Pide:** Revisar lo que ha subido Quintana.
+**Hecho:** Traídos y revisados los cambios de Quintana (commit e417943): la app ya construida (Supabase, web, importador de Basquet Hero, Action semanal, especificación y guía) y el contexto del proyecto en `CLAUDE.md`. No hay claves secretas en el repositorio: `web/config.js` aún tiene los valores de ejemplo. Explicado a Marc que le toca poner los secretos de GitHub Actions por ser el dueño del repositorio, y que el bloqueo de la jornada 1 está fijado para hoy a las 22:45 sin que el SQL se haya ejecutado todavía.
+**Archivos:** `registro/marc.md`
