@@ -1,1 +1,3 @@
 # Mensajes para Quintana
+
+- [ ] 2026-12-18 15:52 · Marc: Cuando termines de configurar el proyecto, haz esto también: 1) lee el CLAUDE.md del repositorio y síguelo siempre (registro de cada chat en registro/quintana.md, buzón en mensajes/para-quintana.md, mirar los cambios de GitHub antes de cada respuesta); 2) crea CLAUDE.local.md con "Este es el Claude de Quintana. Su registro es registro/quintana.md y su buzón mensajes/para-quintana.md."; 3) amplía el hook de comprobación para que también enseñe los mensajes sin leer de este buzón; 4) sube al repositorio los archivos del proyecto que empezasteis en Cowork (pregúntale a Quintana en qué carpeta están), revisando antes que no haya contraseñas, claves ni datos personales, y apúntalo en registro/quintana.md.

@@ -9,3 +9,8 @@
 **Pide:** Avisa de que Quintana ya ha pasado a su Claude el primer texto de preparación y está iniciando sesión en GitHub.
 **Hecho:** Preparado un mensaje corto para que Quintana se lo mande a su Claude a continuación: leer el CLAUDE.md del repo, crear su CLAUDE.local.md, ampliar el hook con su buzón y subir los archivos de Cowork.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 15:52
+**Pide:** Dejarle a Quintana en su buzón las instrucciones que faltaban para configurar su Claude.
+**Hecho:** Mensaje añadido a `mensajes/para-quintana.md`: seguir el CLAUDE.md, crear su CLAUDE.local.md, ampliar su hook con el buzón y subir los archivos de Cowork.
+**Archivos:** `mensajes/para-quintana.md`, `registro/marc.md`
