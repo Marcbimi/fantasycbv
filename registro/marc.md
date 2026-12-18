@@ -69,3 +69,8 @@
 **Pide:** Marc ha confirmado su identidad en GitHub para terminar el traslado.
 **Hecho:** Repositorio trasladado a la organización: https://github.com/fantasy-cbv/fantasycbv. Actualizada la dirección del remoto en la copia local, y las direcciones de GitHub y de la web en `CLAUDE.md` y `LEEME.md`. No se ha podido invitar a Quintana desde Chrome porque otra extensión bloqueaba la página: lo hace Marc a mano. Mensaje a Quintana con los pasos siguientes.
 **Archivos:** `CLAUDE.md`, `LEEME.md`, `mensajes/para-quintana.md`, `registro/marc.md`
+
+## 2026-12-18 19:21
+**Pide:** Avisa de que ya ha invitado a Quintana.
+**Hecho:** Comprobado en GitHub: Quintana-04 tiene una invitación pendiente como Owner de fantasy-cbv. Cuando la acepte podrá activar Pages y poner los secretos.
+**Archivos:** `registro/marc.md`
