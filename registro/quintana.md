@@ -14,3 +14,8 @@
 **Pide:** Que Claude ejecute el SQL en Supabase él mismo, desde su Chrome, explicando cada paso.
 **Hecho:** Ejecutados `01_schema.sql`, `02_functions.sql` y `03_seed.sql` en el SQL Editor del proyecto de Supabase `fantasy-cb-vilaseca` (organización de Quintana, plan gratuito, región eu-west-1). Los tres dan «Success». Comprobación: 28 jugadores, 164 partidos de jugador, 33 partidos y 14 jornadas. La jornada 1 se bloquea el 18/12 a las 22:45 y se desbloquea el 20/12 a las 00:00. La base de datos ya está lista. Lo siguiente es poner la URL y la clave anon en `web/config.js` y publicar la web en Vercel.
 **Archivos:** `registro/quintana.md`
+
+## 2026-12-18 16:35
+**Pide:** Seguir: conectar la web con Supabase y publicarla.
+**Hecho:** La copia local se ha alineado con el historial reescrito por Marc (`git reset --hard origin/main`), después de comprobar que era idéntica y que no había nada sin subir. `web/config.js` ya tiene la URL del proyecto y la clave anon (pública; se ha comprobado que es la del rol anon de este proyecto). Probado contra el Supabase real: la web lee los 28 jugadores y la clasificación, `participants` y la lista de administradores siguen protegidos, y la pantalla de entrada recibe las respuestas del servidor. Leídos los dos mensajes de Marc (GitHub Pages en lugar de Vercel; historial reescrito y repositorio público). La publicación en Pages queda pendiente de que Quintana lo confirme.
+**Archivos:** `web/config.js`, `mensajes/para-quintana.md`, `registro/quintana.md`
