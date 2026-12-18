@@ -49,3 +49,8 @@
 **Pide:** Quitar el correo personal de Marc del historial antes de hacer público el repositorio.
 **Hecho:** Esta copia usa ahora la dirección anónima de GitHub. Se han reescrito los 12 commits sin el correo (el contenido es idéntico) y se han subido con un push forzado seguro. Marc hizo público el repositorio mientras tanto, así que durante unos minutos el historial antiguo estuvo a la vista. Se ha avisado a Quintana de cómo actualizar su copia.
 **Archivos:** `mensajes/para-quintana.md`, `registro/marc.md`
+
+## 2026-12-18 18:58
+**Pide:** Ponerse al día de lo que ha hecho Quintana y saber qué le toca hacer.
+**Hecho:** Revisado lo de Quintana: la web ya está conectada a Supabase (en `web/config.js` solo está la clave pública anon), está lista la Action para publicar en GitHub Pages, la documentación ya habla de Pages y Quintana propone mover el repositorio a una organización de GitHub. Su copia ya está actualizada al historial nuevo, sin el correo de Marc. Explicado a Marc lo que le toca: decidir lo de la organización, activar Pages y poner los secretos. Mensaje de Quintana marcado como leído.
+**Archivos:** `mensajes/para-marc.md`, `registro/marc.md`
