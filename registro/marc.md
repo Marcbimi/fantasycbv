@@ -89,3 +89,8 @@
 **Pide:** Ser administrador en la base de pruebas y en la real. Concretamente, una cuenta de administrador aparte, para que todos (Marc, Quintana y Pol) jueguen con cuentas normales, igual que el resto, y que esa cuenta sirva solo para cambiar cosas.
 **Hecho:** Revisado cómo funcionan los administradores: la app los reconoce por nombre en `settings.admins` en el momento de registrarse, y ahora mismo lo son David Quintana y Pol Roldan con sus cuentas de jugador. Propuesto: cuenta «Admin Fantasy» fuera de la clasificación, y quitar el permiso de administrador a las cuentas de jugador. Como contradice lo decidido por Quintana y Pol, se le pide confirmación a Marc antes de tocar nada.
 **Archivos:** `registro/marc.md`
+
+## 2026-12-18 19:27
+**Pide:** Confirma que se quite el permiso de administrador a las cuentas de Quintana y Pol.
+**Hecho:** Preparado en local, todavía sin subir hasta probarlo: cuenta «Admin Fantasy» sin quinteto ni mercado y fuera de la clasificación y de las jornadas (`01_schema.sql`, `02_functions.sql`, `web/app.js`), un script para aplicarlo en la base real (`supabase/04_admin_aparte.sql`) y la documentación actualizada. Empezado el alta en Supabase con GitHub para el proyecto de pruebas; falta que Marc autorice el acceso.
+**Archivos:** `registro/marc.md` (el resto, sin subir todavía)
